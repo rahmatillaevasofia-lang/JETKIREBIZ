@@ -97,4 +97,55 @@ function closeCart(){document.getElementById('modalbg').classList.remove('show')
 function checkout(){if(!Object.keys(cart).length){alert('Сначала добавьте товары в корзину.');return}alert('Спасибо! Это демонстрация JETKIREBIZ. Реальная оплата и доставка пока не подключены.');cart={};update();closeCart()}
 document.getElementById('search').addEventListener('input',render);render();
 </script>
-</body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sbClient = window.supabase.createClient(
+  'https://aoponpijpmqopfchfhrc.supabase.co',
+  'sb_publishable_TTmNPCllpP8ZCO9UIsJSZg_sd4pl4uz');
+
+async function loadRealProducts() {
+  const label = document.querySelector('#catalog .small');
+
+  label.textContent = 'Загружаем товары...';
+
+  const { data: partners, error: partnerError } =
+    await sbClient.from('partners')
+      .select('id,name,category')
+      .eq('is_active', true);
+
+  if (partnerError) {
+    label.textContent = 'Не удалось загрузить магазины';
+    return;
+  }
+
+  const { data: products, error: productError } =
+    await sbClient.from('products')
+      .select('id,partner_id,name,description,price_som,is_available')
+      .eq('is_available', true);
+
+  if (productError) {
+    label.textContent = 'Не удалось загрузить товары';
+    return;
+  }
+
+  const partnerMap = new Map(
+    partners.map(p => [p.id, p])
+  );
+
+  const realItems = products.map(p => ({
+    id: p.id,
+    partner_id: p.partner_id,
+    name: p.name,
+    desc: p.description || '',
+    price: Number(p.price_som),
+    emoji: '🛒',
+    cat: partnerMap.get(p.partner_id)?.category || 'Продукты'
+  }));
+
+  data.splice(0, data.length, ...realItems);
+  label.textContent = 'Товары магазинов · цены в сомах';
+  render();
+}
+
+loadRealProducts();
+</script></body></html>
