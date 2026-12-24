@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JETKIREBIZ — демо доставки</title>
+<style>
+:root{--green:#12a66a;--dark:#17251f;--muted:#718078;--bg:#f5f7f5;--line:#e8eee9;--white:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--dark)}
+button,input{font:inherit}button{cursor:pointer;border:0}
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.nav{max-width:1180px;margin:auto;padding:15px 22px;display:flex;align-items:center;gap:24px}
+.logo{font-size:25px;font-weight:900;letter-spacing:-1px;color:var(--green)}.logo span{color:var(--dark)}
+.location{font-size:13px;color:var(--muted);border-left:1px solid var(--line);padding-left:20px}.location b{display:block;color:var(--dark);font-size:14px;margin-top:3px}
+.search{flex:1;max-width:430px;background:#f3f6f3;border-radius:13px;padding:12px 15px;border:1px solid transparent;outline:none}
+.search:focus{border-color:#9ad8bb;background:white}.navbtn{background:#eff8f3;color:var(--green);padding:11px 16px;border-radius:12px;font-weight:700}
+.wrap{max-width:1180px;margin:28px auto;padding:0 22px}
+.hero{background:linear-gradient(110deg,#102f24,#176b49);border-radius:25px;color:white;padding:38px 42px;display:flex;align-items:center;justify-content:space-between;overflow:hidden;min-height:225px}
+.hero h1{font-size:clamp(30px,4vw,48px);line-height:1.05;margin:0 0 13px;max-width:560px;letter-spacing:-1.6px}.hero p{color:#d4e9dc;margin:0 0 23px;font-size:16px}.hero button{background:#fff;color:#14754e;padding:13px 20px;border-radius:12px;font-weight:800}
+.hero-art{font-size:105px;filter:drop-shadow(0 12px 18px #0003);transform:rotate(-8deg);margin-right:50px}
+.sectionhead{display:flex;align-items:center;justify-content:space-between;margin:30px 0 15px}.sectionhead h2{margin:0;font-size:23px}.small{color:var(--muted);font-size:13px}
+.categories{display:grid;grid-template-columns:repeat(5,1fr);gap:13px}
+.cat{background:white;border:1px solid var(--line);border-radius:17px;padding:17px;text-align:center;transition:.2s}.cat:hover{transform:translateY(-3px);border-color:#a8ddc1}.cat .emoji{font-size:32px;display:block;margin-bottom:8px}.cat b{font-size:14px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.filter{background:white;border:1px solid var(--line);padding:9px 14px;border-radius:30px;color:#526158}.filter.active{background:var(--dark);color:white;border-color:var(--dark)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.card{background:white;border:1px solid var(--line);border-radius:18px;overflow:hidden;position:relative}.photo{height:142px;display:grid;place-items:center;font-size:65px;background:linear-gradient(135deg,#eaf5ed,#f7f5e9)}.cardbody{padding:14px}.card h3{font-size:16px;margin:0 0 6px}.desc{font-size:12px;color:var(--muted);min-height:30px}.price{font-weight:800;font-size:17px;margin-top:10px}.add{position:absolute;right:13px;bottom:13px;background:#e9f7ef;color:var(--green);font-size:22px;width:37px;height:37px;border-radius:12px;font-weight:700}.badge{position:absolute;top:10px;left:10px;background:#fff;border-radius:20px;padding:6px 9px;font-size:11px;font-weight:700}
+.partnerrow{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.partner{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;display:flex;gap:13px;align-items:center}.partner .pemoji{font-size:33px;background:#f2f7f3;border-radius:13px;padding:10px}.partner b{display:block}.partner small{color:var(--muted)}
+.footer{padding:35px 22px;text-align:center;color:var(--muted);font-size:12px}
+.cart{position:fixed;right:20px;bottom:20px;background:var(--green);color:white;border-radius:18px;padding:14px 18px;box-shadow:0 10px 30px #0b6b4433;font-weight:800;z-index:8}
+.toast{position:fixed;bottom:88px;right:20px;background:#17251f;color:white;padding:12px 17px;border-radius:12px;opacity:0;transform:translateY(10px);transition:.25s;z-index:9}.toast.show{opacity:1;transform:translateY(0)}
+.modalbg{display:none;position:fixed;inset:0;background:#10251c88;z-index:10;align-items:center;justify-content:center;padding:20px}.modalbg.show{display:flex}.modal{background:white;border-radius:20px;padding:24px;width:min(440px,100%);max-height:80vh;overflow:auto}.modalhead{display:flex;justify-content:space-between;align-items:center}.close{background:#f0f3f0;border-radius:9px;padding:7px 11px}.cartline{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}.checkout{width:100%;background:var(--green);color:white;padding:14px;border-radius:12px;font-weight:800;margin-top:16px}
+@media(max-width:800px){.nav{gap:12px;flex-wrap:wrap}.location{display:none}.search{order:3;max-width:none;flex-basis:100%}.hero{padding:28px;min-height:200px}.hero-art{font-size:70px;margin:0}.categories{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(2,1fr)}.partnerrow{grid-template-columns:1fr}}
+@media(max-width:430px){.wrap{padding:0 14px}.nav{padding:12px 14px}.hero{padding:24px 20px}.hero-art{font-size:55px}.categories{gap:8px}.cat{padding:13px 5px}.cat b{font-size:12px}.photo{height:115px}.grid{gap:10px}.cardbody{padding:11px}.card h3{font-size:14px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="nav">
+ <div class="logo">JET<span>KIREBIZ</span></div>
+ <div class="location">Доставляем в<b>Джалал-Абад ▾</b></div>
+ <input id="search" class="search" placeholder="Найти продукты, кафе или товары…">
+ <button class="navbtn" onclick="openCart()">🛒 Корзина <span id="count">0</span></button>
+</div></header>
+<main class="wrap">
+ <section class="hero"><div><h1>Всё нужное —<br>у твоей двери</h1><p>Продукты, любимая еда и покупки в одном приложении.</p><button onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Начать покупки →</button></div><div class="hero-art">🛍️</div></section>
+ <div class="sectionhead"><h2>Что доставим?</h2><span class="small">Выберите категорию</span></div>
+ <section class="categories">
+  <button class="cat" onclick="setFilter('Продукты')"><span class="emoji">🥬</span><b>Продукты</b></button>
+  <button class="cat" onclick="setFilter('Рестораны')"><span class="emoji">🍔</span><b>Рестораны</b></button>
+  <button class="cat" onclick="setFilter('Кофейни')"><span class="emoji">☕</span><b>Кофейни</b></button>
+  <button class="cat" onclick="setFilter('Магазины')"><span class="emoji">🛍️</span><b>Магазины</b></button>
+  <button class="cat" onclick="setFilter('Все')"><span class="emoji">⚡</span><b>Экспресс</b></button>
+ </section>
+ <div class="sectionhead" id="catalog"><h2>Популярное рядом</h2><span class="small">Демо-каталог · цены в сомах</span></div>
+ <div class="filters">
+  <button class="filter active" data-filter="Все" onclick="setFilter('Все')">Всё</button>
+  <button class="filter" data-filter="Продукты" onclick="setFilter('Продукты')">Продукты</button>
+  <button class="filter" data-filter="Рестораны" onclick="setFilter('Рестораны')">Еда</button>
+  <button class="filter" data-filter="Кофейни" onclick="setFilter('Кофейни')">Кофе</button>
+  <button class="filter" data-filter="Магазины" onclick="setFilter('Магазины')">Магазины</button>
+ </div>
+ <section class="grid" id="products"></section>
+ <div class="sectionhead"><h2>Наши партнёры</h2><span class="small">Местный бизнес рядом с вами</span></div>
+ <section class="partnerrow">
+  <div class="partner"><span class="pemoji">🍕</span><div><b>Вкусный двор</b><small>Ресторан · от 30 мин</small></div></div>
+  <div class="partner"><span class="pemoji">☕</span><div><b>Кофе рядом</b><small>Кофейня · от 20 мин</small></div></div>
+  <div class="partner"><span class="pemoji">🛒</span><div><b>У дома</b><small>Продуктовый магазин · от 25 мин</small></div></div>
+ </section>
+</main>
+<footer class="footer">JETKIREBIZ — демонстрационный макет сервиса доставки · Джалал-Абад, Кыргызстан<br>Это тестовая версия: заказы и оплата не отправляются в реальные магазины.</footer>
+<button class="cart" onclick="openCart()">🛒 Корзина · <span id="total">0</span> сом</button>
+<div class="toast" id="toast">Добавлено в корзину</div>
+<div class="modalbg" id="modalbg" onclick="if(event.target===this)closeCart()"><div class="modal"><div class="modalhead"><h2>Ваша корзина</h2><button class="close" onclick="closeCart()">✕</button></div><div id="cartitems"></div><div id="sum" style="font-weight:800;margin-top:14px"></div><button class="checkout" onclick="checkout()">Оформить демо-заказ</button><p class="small">Демо-режим: оформление не создаёт реальный заказ.</p></div></div>
+<script>
+const data=[
+{name:'Свежие овощи',desc:'Набор сезонных овощей',price:180,emoji:'🥦',cat:'Продукты',badge:'Свежие'},
+{name:'Молоко 1 л',desc:'Молоко местного производства',price:85,emoji:'🥛',cat:'Продукты'},
+{name:'Фермерские яйца',desc:'10 штук',price:120,emoji:'🥚',cat:'Продукты'},
+{name:'Бургер классический',desc:'Говяжья котлета, овощи, соус',price:320,emoji:'🍔',cat:'Рестораны',badge:'Хит'},
+{name:'Пицца Маргарита',desc:'Томатный соус, сыр, базилик',price:450,emoji:'🍕',cat:'Рестораны'},
+{name:'Латте',desc:'Кофе 300 мл',price:190,emoji:'☕',cat:'Кофейни'},
+{name:'Капучино',desc:'Нежная молочная пенка',price:170,emoji:'🥤',cat:'Кофейни'},
+{name:'Букет цветов',desc:'Нежный сезонный букет',price:900,emoji:'💐',cat:'Магазины'},
+{name:'Детский набор',desc:'Игрушка и небольшой сюрприз',price:650,emoji:'🧸',cat:'Магазины'},
+{name:'Круассан',desc:'Свежая выпечка',price:130,emoji:'🥐',cat:'Кофейни'}
+];
+let cart={},filter='Все';
+function render(){
+ const q=document.getElementById('search').value.toLowerCase();
+ const items=data.filter(x=>(filter==='Все'||x.cat===filter)&&(x.name+' '+x.desc+' '+x.cat).toLowerCase().includes(q));
+ document.getElementById('products').innerHTML=items.map(x=>`<article class="card"><div class="photo">${x.emoji}</div>${x.badge?`<span class="badge">${x.badge}</span>`:''}<div class="cardbody"><h3>${x.name}</h3><div class="desc">${x.desc}</div><div class="price">${x.price} сом</div><button class="add" onclick="add('${x.name}')">+</button></div></article>`).join('')||'<p>Ничего не найдено. Попробуйте другой запрос.</p>';
+}
+function setFilter(f){filter=f;document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===f));render();document.getElementById('catalog').scrollIntoView({behavior:'smooth'});}
+function add(n){cart[n]=(cart[n]||0)+1;update();let t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1200)}
+function update(){let count=Object.values(cart).reduce((a,b)=>a+b,0),total=data.reduce((s,x)=>s+x.price*(cart[x.name]||0),0);document.getElementById('count').textContent=count;document.getElementById('total').textContent=total;}
+function openCart(){document.getElementById('modalbg').classList.add('show');let rows=data.filter(x=>cart[x.name]).map(x=>`<div class="cartline"><span>${x.emoji} ${x.name} × ${cart[x.name]}</span><b>${x.price*cart[x.name]} сом</b></div>`).join('');document.getElementById('cartitems').innerHTML=rows||'<p class="small">Корзина пока пустая.</p>';let total=data.reduce((s,x)=>s+x.price*(cart[x.name]||0),0);document.getElementById('sum').textContent='Итого: '+total+' сом';}
+function closeCart(){document.getElementById('modalbg').classList.remove('show')}
+function checkout(){if(!Object.keys(cart).length){alert('Сначала добавьте товары в корзину.');return}alert('Спасибо! Это демонстрация JETKIREBIZ. Реальная оплата и доставка пока не подключены.');cart={};update();closeCart()}
+document.getElementById('search').addEventListener('input',render);render();
+</script>
+</body></html>
