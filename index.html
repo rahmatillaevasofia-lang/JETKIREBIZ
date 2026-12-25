@@ -287,10 +287,17 @@ loadRealProducts();
         .eq('id', data.user.id)
         .single();
 
-      if (profileError || !profile || profile.role !== 'admin') {
-        await sbClient.auth.signOut();
-        throw new Error('У этого аккаунта нет прав администратора.');
-      }
+    if (profileError) {
+  throw new Error('Ошибка чтения профиля: ' + profileError.message);
+}
+
+if (!profile || String(profile.role).trim().toLowerCase() !== 'admin') {
+  await sbClient.auth.signOut();
+  throw new Error('Роль администратора не подтверждена.');
+}
+      
+ 
+      
 
       message.textContent = 'Доступ администратора подтверждён!';
 
