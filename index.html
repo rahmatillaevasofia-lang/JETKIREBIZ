@@ -231,4 +231,75 @@ async function loadRealProducts() {
 }
 
 loadRealProducts();
-</script></body></html>
+</script>
+<!-- JETKIREBIZ: Вход администратора -->
+<div id="adminLogin" style="display:none;max-width:420px;margin:30px auto;padding:20px;background:#fff;border:1px solid #ddd;border-radius:14px;">
+  <h2>Панель администратора</h2>
+  <p>Вход для владельца JETKIREBIZ</p>
+
+  <input id="adminEmail" type="email" placeholder="Электронная почта"
+    style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+  <input id="adminPassword" type="password" placeholder="Пароль"
+    style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
+
+  <button id="adminLoginButton"
+    style="width:100%;padding:13px;background:#222;color:white;border:0;border-radius:8px;">
+    Войти
+  </button>
+
+  <p id="adminMessage"></p>
+</div>
+
+<script>
+(function () {
+  const loginBox = document.getElementById('adminLogin');
+  const emailInput = document.getElementById('adminEmail');
+  const passwordInput = document.getElementById('adminPassword');
+  const button = document.getElementById('adminLoginButton');
+  const message = document.getElementById('adminMessage');
+
+  loginBox.style.display = 'block';
+
+  button.addEventListener('click', async function () {
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+
+    if (!email || !password) {
+      message.textContent = 'Введите почту и пароль.';
+      return;
+    }
+
+    button.disabled = true;
+    message.textContent = 'Проверяем доступ...';
+
+    try {
+      const { data, error } = await sbClient.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+      if (error) throw error;
+
+      const { data: profile, error: profileError } = await sbClient
+        .from('profiles')
+        .select('role')
+        .eq('id', data.user.id)
+        .single();
+
+      if (profileError || !profile || profile.role !== 'admin') {
+        await sbClient.auth.signOut();
+        throw new Error('У этого аккаунта нет прав администратора.');
+      }
+
+      message.textContent = 'Доступ администратора подтверждён!';
+
+    } catch (error) {
+      message.textContent = error.message || 'Ошибка входа.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+})();
+</script>
+</body></html>
