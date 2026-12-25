@@ -38,7 +38,7 @@ button,input{font:inherit}button{cursor:pointer;border:0}
  <div class="logo">JET<span>KIREBIZ</span></div>
  <div class="location">Доставляем в<b>Джалал-Абад ▾</b></div>
  <input id="search" class="search" placeholder="Найти продукты, кафе или товары…">
- <button class="navbtn" onclick="openCart()">🛒 Корзина <span id="count">0</span></button>
+ <button class="navbtn" onclick="">🛒 Корзина <span id="count">0</span></button>
 </div></header>
 <main class="wrap">
  <section class="hero"><div><h1>Всё нужное —<br>у твоей двери</h1><p>Продукты, любимая еда и покупки в одном приложении.</p><button onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Начать покупки →</button></div><div class="hero-art">🛍️</div></section>
@@ -69,7 +69,17 @@ button,input{font:inherit}button{cursor:pointer;border:0}
 <footer class="footer">JETKIREBIZ — демонстрационный макет сервиса доставки · Джалал-Абад, Кыргызстан<br>Это тестовая версия: заказы и оплата не отправляются в реальные магазины.</footer>
 <button class="cart" onclick="openCart()">🛒 Корзина · <span id="total">0</span> сом</button>
 <div class="toast" id="toast">Добавлено в корзину</div>
-<div class="modalbg" id="modalbg" onclick="if(event.target===this)closeCart()"><div class="modal"><div class="modalhead"><h2>Ваша корзина</h2><button class="close" onclick="closeCart()">✕</button></div><div id="cartitems"></div><div id="sum" style="font-weight:800;margin-top:14px"></div><button class="checkout" onclick="checkout()">Оформить демо-заказ</button><p class="small">Демо-режим: оформление не создаёт реальный заказ.</p></div></div>
+<div class="modalbg" id="modalbg" onclick="if(event.target===this)closeCart()"><div class="modal"><div class="modalhead"><h2>Ваша корзина</h2><button class="close" onclick="closeCart()">✕</button></div><div id="cartitems"></div><div id="sum" style="font-weight:800;margin-top:14px"></div>
+
+<div style="margin-top:16px">
+  <input id="customerName" placeholder="Ваше имя" required style="width:100%;padding:12px;margin-bottom:10px;border:1px solid #ddd;border-radius:8px">
+  <input id="customerPhone" type="tel" placeholder="Номер телефона" required style="width:100%;padding:12px;margin-bottom:10px;border:1px solid #ddd;border-radius:8px">
+  <input id="deliveryAddress" placeholder="Адрес доставки" required style="width:100%;padding:12px;margin-bottom:10px;border:1px solid #ddd;border-radius:8px">
+  <input id="customerComment" placeholder="Комментарий курьеру (необязательно)" style="width:100%;padding:12px;margin-bottom:10px;border:1px solid #ddd;border-radius:8px">
+</div>
+
+<button class="checkout" onclick="checkout()">Подтвердить заказ</button>
+<p class="small">Оплата наличными при получении.</p>
 <script>
 const data=[
 {name:'Свежие овощи',desc:'Набор сезонных овощей',price:180,emoji:'🥦',cat:'Продукты',badge:'Свежие'},
@@ -94,7 +104,80 @@ function add(n){cart[n]=(cart[n]||0)+1;update();let t=document.getElementById('t
 function update(){let count=Object.values(cart).reduce((a,b)=>a+b,0),total=data.reduce((s,x)=>s+x.price*(cart[x.name]||0),0);document.getElementById('count').textContent=count;document.getElementById('total').textContent=total;}
 function openCart(){document.getElementById('modalbg').classList.add('show');let rows=data.filter(x=>cart[x.name]).map(x=>`<div class="cartline"><span>${x.emoji} ${x.name} × ${cart[x.name]}</span><b>${x.price*cart[x.name]} сом</b></div>`).join('');document.getElementById('cartitems').innerHTML=rows||'<p class="small">Корзина пока пустая.</p>';let total=data.reduce((s,x)=>s+x.price*(cart[x.name]||0),0);document.getElementById('sum').textContent='Итого: '+total+' сом';}
 function closeCart(){document.getElementById('modalbg').classList.remove('show')}
-function checkout(){if(!Object.keys(cart).length){alert('Сначала добавьте товары в корзину.');return}alert('Спасибо! Это демонстрация JETKIREBIZ. Реальная оплата и доставка пока не подключены.');cart={};update();closeCart()}
+async function checkout(){
+  if(!Object.keys(cart).length){
+    alert('Сначала добавьте товары в корзину.');
+    return;
+  }
+
+  const name = document.getElementById('customerName').value.trim();
+  const phone = document.getElementById('customerPhone').value.trim();
+  const address = document.getElementById('deliveryAddress').value.trim();
+  const comment = document.getElementById('customerComment').value.trim();
+
+  if(!name || !phone || !address){
+    alert('Заполните имя, телефон и адрес доставки.');
+    return;
+  }
+
+  const selected = data.filter(x => cart[x.name]);
+
+  const partnerIds = [...new Set(selected.map(x => x.partner_id))];
+
+  if(selected.some(x => !x.id || !x.partner_id)){
+    alert('Некоторые товары ещё не загружены. Обновите страницу.');
+    return;
+  }
+
+  if(partnerIds.length !== 1){
+    alert('Пожалуйста, оформляйте товары только из одного магазина.');
+    return;
+  }
+
+  const items = selected.map(x => ({
+    product_id: x.id,
+    quantity: cart[x.name]
+  }));
+
+  const button = document.querySelector('.checkout');
+  button.disabled = true;
+  button.textContent = 'Отправляем заказ...';
+
+  try {
+    const { data: orderId, error } = await sbClient.rpc(
+      'place_guest_order',
+      {
+        p_partner_id: partnerIds[0],
+        p_customer_name: name,
+        p_customer_phone: phone,
+        p_delivery_address: address,
+        p_items: items,
+        p_comment: comment || null
+      }
+    );
+
+    if(error) throw error;
+
+    alert('Заказ успешно оформлен! Номер заказа: ' + orderId);
+
+    cart = {};
+    update();
+    closeCart();
+
+    document.getElementById('customerName').value = '';
+    document.getElementById('customerPhone').value = '';
+    document.getElementById('deliveryAddress').value = '';
+    document.getElementById('customerComment').value = '';
+
+    
+  } catch(error) {
+    console.error(error);
+    alert('Не удалось оформить заказ: ' + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Подтвердить заказ';
+  }
+}
 document.getElementById('search').addEventListener('input',render);render();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
