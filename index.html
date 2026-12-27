@@ -300,96 +300,79 @@ if (!profile || String(profile.role).trim().toLowerCase() !== 'admin') {
       
 
       message.textContent = 'Доступ администратора подтверждён!';
-
-  
- 
-
- 
-
-    
-      
-      
-
-   
-
-    
-    
-      
-      
-
-   
-      
-
-   
-  
-
-      
-        
-       
-        
-
-     
-   
-       
-      
-
-      await loadAdminPartners();const adminOrdersPanel = document.createElement('section');
-
-adminOrdersPanel.style.cssText =
+const adminPartnersPanel = document.createElement('section');
+adminPartnersPanel.style.cssText =
   'margin-top:20px;padding:16px;border:1px solid #ddd;border-radius:12px;background:#fff;';
 
-loginBox.appendChild(adminOrdersPanel);
+loginBox.appendChild(adminPartnersPanel);
 
-const loadAdminOrders = async () => {
-  adminOrdersPanel.replaceChildren();
+const loadAdminPartners = async () => {
+  adminPartnersPanel.replaceChildren();
 
   const heading = document.createElement('h3');
-  heading.textContent = 'Все заказы JETKIREBIZ';
-  adminOrdersPanel.appendChild(heading);
+  heading.textContent = 'Магазины JETKIREBIZ';
+  adminPartnersPanel.appendChild(heading);
 
-  const { data: orders, error } = await sbClient
-    .from('orders')
-    .select('id,customer_name,customer_phone,delivery_address,status,total_som,created_at')
+  const { data: partners, error } = await sbClient
+    .from('partners')
+    .select('id,name,category,address,phone,is_active')
     .order('created_at', { ascending: false });
 
   if (error) {
     const errorText = document.createElement('p');
-    errorText.textContent = 'Ошибка загрузки заказов: ' + error.message;
-    adminOrdersPanel.appendChild(errorText);
+    errorText.textContent = 'Ошибка загрузки магазинов: ' + error.message;
+    adminPartnersPanel.appendChild(errorText);
     return;
   }
 
-  if (!orders || orders.length === 0) {
+  if (!partners || partners.length === 0) {
     const emptyText = document.createElement('p');
-    emptyText.textContent = 'Пока заказов нет.';
-    adminOrdersPanel.appendChild(emptyText);
+    emptyText.textContent = 'Пока магазинов нет.';
+    adminPartnersPanel.appendChild(emptyText);
     return;
   }
 
-  orders.forEach(order => {
+  partners.forEach(partner => {
     const card = document.createElement('div');
     card.style.cssText =
       'padding:12px;margin-top:12px;border:1px solid #eee;border-radius:10px;';
 
-    const date = new Date(order.created_at).toLocaleString('ru-RU');
+    const name = document.createElement('h4');
+    name.textContent = partner.name || 'Без названия';
 
     const details = document.createElement('p');
     details.textContent =
-      'Покупатель: ' + order.customer_name +
-      '\nТелефон: ' + order.customer_phone +
-      '\nАдрес: ' + order.delivery_address +
-      '\nСтатус: ' + order.status +
-      '\nСумма: ' + order.total_som + ' сом' +
-      '\nДата: ' + date;
+      (partner.category || '') + ' · ' +
+      (partner.address || 'Адрес не указан');
 
-    details.style.whiteSpace = 'pre-line';
+    const status = document.createElement('p');
+    status.textContent = partner.is_active
+      ? 'Статус: активен'
+      : 'Статус: заблокирован';
 
-    card.appendChild(details);
-    adminOrdersPanel.appendChild(card);
-  });
-};
+    const button = document.createElement('button');
+    button.textContent = partner.is_active
+      ? 'Заблокировать магазин'
+      : 'Разблокировать магазин';
 
-await loadAdminOrders();
+    button.style.cssText =
+      'padding:10px 14px;border:0;border-radius:8px;background:#222;color:white;';
+
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+
+      const { error: updateError } = await sbClient
+        .from('partners')
+        .update({ is_active: !partner.is_active })
+        .eq('id', partner.id);
+
+      if (updateError) {
+        alert('Не удалось изменить статус: ' + updateError.message);
+        button.disabled = false;
+        return;
+      }
+
+      await loadAdminPartners();
     });
 
     card.appendChild(name);
@@ -401,63 +384,7 @@ await loadAdminOrders();
 };
 
 await loadAdminPartners();
-   const adminOrdersPanel = document.createElement('section');
-
-adminOrdersPanel.style.cssText =
-  'margin-top:20px;padding:16px;border:1px solid #ddd;border-radius:12px;background:#fff;';
-
-loginBox.appendChild(adminOrdersPanel);
-
-const loadAdminOrders = async () => {
-  adminOrdersPanel.replaceChildren();
-
-  const heading = document.createElement('h3');
-  heading.textContent = 'Все заказы JETKIREBIZ';
-  adminOrdersPanel.appendChild(heading);
-
-  const { data: orders, error } = await sbClient
-    .from('orders')
-    .select('id,customer_name,customer_phone,delivery_address,status,total_som,created_at')
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    const errorText = document.createElement('p');
-    errorText.textContent = 'Ошибка загрузки заказов: ' + error.message;
-    adminOrdersPanel.appendChild(errorText);
-    return;
-  }
-
-  if (!orders || orders.length === 0) {
-    const emptyText = document.createElement('p');
-    emptyText.textContent = 'Пока заказов нет.';
-    adminOrdersPanel.appendChild(emptyText);
-    return;
-  }
-
-  orders.forEach(order => {
-    const card = document.createElement('div');
-    card.style.cssText =
-      'padding:12px;margin-top:12px;border:1px solid #eee;border-radius:10px;';
-
-    const date = new Date(order.created_at).toLocaleString('ru-RU');
-
-    const details = document.createElement('p');
-    details.textContent =
-      'Покупатель: ' + order.customer_name +
-      '\nТелефон: ' + order.customer_phone +
-      '\nАдрес: ' + order.delivery_address +
-      '\nСтатус: ' + order.status +
-      '\nСумма: ' + order.total_som + ' сом' +
-      '\nДата: ' + date;
-
-    details.style.whiteSpace = 'pre-line';
-
-    card.appendChild(details);
-    adminOrdersPanel.appendChild(card);
-  });
-};
-
-await loadAdminOrders(); } catch (error) {
+    } catch (error) {
       message.textContent = error.message || 'Ошибка входа.';
     } finally {
       button.disabled = false;
