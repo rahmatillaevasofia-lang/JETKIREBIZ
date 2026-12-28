@@ -31,13 +31,20 @@
   </section>
 
   <div id="adminContent" hidden>
-    <section class="panel">
+        <section class="panel">
       <h2>Управление магазинами</h2>
       <div id="partnersList">Загрузка магазинов...</div>
     </section>
 
     <section class="panel">
+      <h2>Управление курьерами</h2>
+      <div id="couriersList">Загрузка курьеров...</div>
+    </section>
+
+    <section class="panel">
       <h2>Все заказы JETKIREBIZ</h2>
+      <div id="ordersList">Загрузка заказов...</div>
+    </section>
       <div id="ordersList">Загрузка заказов...</div>
     </section>
 
@@ -84,7 +91,8 @@ document.getElementById('loginButton').addEventListener('click', async () => {
     loginPanel.hidden = true;
     adminContent.hidden = false;
 
-    await loadPartners();
+        await loadPartners();
+    await loadCouriers();
     await loadOrders();
 
   } catch (error) {
@@ -149,6 +157,64 @@ async function loadPartners() {
     });
 
     card.append(name, details, status, button);
+    list.appendChild(card);
+  });
+}
+async function loadCouriers() {
+  const list = document.getElementById('couriersList');
+  list.textContent = 'Загрузка курьеров...';
+
+  const { data, error } = await sbClient
+    .from('courier_accounts')
+    .select('id,is_active,created_at')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    list.textContent = 'Ошибка загрузки курьеров: ' + error.message;
+    return;
+  }
+
+  list.replaceChildren();
+
+  if (!data || data.length === 0) {
+    list.textContent = 'Курьеров пока нет.';
+    return;
+  }
+
+  data.forEach(courier => {
+    const card = document.createElement('div');
+    card.className = 'item';
+
+    const info = document.createElement('p');
+    info.textContent =
+      'ID курьера: ' + courier.id +
+      '\nСтатус: ' + (courier.is_active ? 'Активен' : 'Заблокирован');
+    info.style.whiteSpace = 'pre-line';
+
+    const button = document.createElement('button');
+    button.textContent = courier.is_active
+      ? 'Заблокировать курьера'
+      : 'Активировать курьера';
+
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+
+      const { error } = await sbClient
+        .from('courier_accounts')
+        .update({ is_active: !courier.is_active })
+        .eq('id', courier.id);
+
+      if (error) {
+        alert('Ошибка: ' + error.message);
+        button.disabled = false;
+        return;
+      }
+
+      alert('Статус курьера изменён.');
+      await loadCouriers();
+    });
+
+    card.append(info, button);
     list.appendChild(card);
   });
 }
