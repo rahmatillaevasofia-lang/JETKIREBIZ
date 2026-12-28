@@ -4,95 +4,40 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Стать курьером — JETKIREBIZ</title>
+<title>JETKIREBIZ — Регистрация курьера</title>
 <style>
-body{margin:0;padding:20px;background:#f3f5f9;font-family:Arial,sans-serif;color:#172554}
-.container{max-width:500px;margin:20px auto;background:white;padding:22px;border-radius:16px}
-h1{text-align:center;font-size:30px}
-h2{font-size:21px}
-p{line-height:1.5}
-label{display:block;font-weight:bold;margin-top:15px}
-input,select,button{box-sizing:border-box;width:100%;padding:13px;margin-top:7px;border:1px solid #ccd2df;border-radius:9px;font-size:16px}
-button{background:#172554;color:white;border:0;font-weight:bold;margin-top:18px}
-button:disabled{opacity:.5}
+body{margin:0;padding:20px;background:#f3f5f9;font-family:Arial;color:#172554}
+.container{max-width:460px;margin:30px auto;background:white;padding:22px;border-radius:16px}
+h1{text-align:center}
+input,button{box-sizing:border-box;width:100%;padding:14px;margin-top:12px;border-radius:9px;font-size:16px}
+input{border:1px solid #ccd2df}
+button{background:#172554;color:white;border:0;font-weight:bold}
 .hidden{display:none}
-.note{font-size:13px;color:#64748b}
-#message{white-space:pre-line;color:#166534}
+#message{white-space:pre-line;line-height:1.5}
 </style>
 </head>
 <body>
 <div class="container">
 <h1>JETKIREBIZ</h1>
-<p style="text-align:center">Доставка рядом. Работа рядом.</p>
+<p style="text-align:center">Регистрация курьера</p>
 
-<section id="welcome">
-<h2>Хочешь стать курьером?</h2>
-<p>Присоединяйся к команде JETKIREBIZ. Заполни анкету, подтверди аккаунт и дождись проверки.</p>
-<button id="startButton">Стать курьером</button>
+<section id="authSection">
+<h2>Создать аккаунт</h2>
+<input id="email" type="email" placeholder="Электронная почта">
+<input id="password" type="password" placeholder="Пароль (минимум 8 символов)">
+<button id="registerButton">Создать аккаунт</button>
+
+<hr style="margin:25px 0;border:0;border-top:1px solid #ddd">
+
+<h2>Уже есть аккаунт?</h2>
+<button id="loginButton">Войти</button>
 </section>
 
-<section id="application" class="hidden">
-<h2>Анкета курьера</h2>
-
-<label>ФИО полностью</label>
-<input id="fullName" autocomplete="name">
-
-<label>Дата рождения</label>
-<input id="birthDate" type="date">
-
-<label>Номер телефона</label>
-<input id="phone" type="tel" placeholder="+996">
-
-<label>Выбери тип курьера</label>
-<select id="transport">
-<option value="">Выбери транспорт</option>
-<option value="walking">Пеший курьер</option>
-<option value="bicycle">Велокурьер</option>
-<option value="car">Автокурьер</option>
-<option value="motorcycle">Мотокурьер</option>
-</select>
-
-<label>Электронная почта</label>
-<input id="email" type="email" autocomplete="email">
-
-<label>Придумай пароль (минимум 8 символов)</label>
-<input id="password" type="password" autocomplete="new-password">
-
-<label>Повтори пароль</label>
-<input id="passwordAgain" type="password" autocomplete="new-password">
-
-<label>Удостоверение личности — лицевая сторона</label>
-<input id="front" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
-
-<label>Удостоверение личности — обратная сторона</label>
-<input id="back" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
-
-<label>Селфи для проверки личности</label>
-<input id="selfie" type="file" accept="image/jpeg,image/png,image/webp">
-
-<div id="vehicleFields" class="hidden">
-<label>Водительское удостоверение</label>
-<input id="license" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
-
-<label>Документы на транспорт</label>
-<input id="vehicle" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
-</div>
-
-<p class="note">Документы содержат персональные данные. До отправки ознакомься с политикой обработки персональных данных JETKIREBIZ. Отправка реальных документов пока отключена до завершения настройки защиты.</p>
-
-<label>
-<input id="consent" type="checkbox" style="width:auto">
-Я согласен(на) на обработку данных для рассмотрения заявки.
-</label>
-
-<button id="submitButton">Продолжить регистрацию</button>
-<button id="backButton" type="button">Назад</button>
-</section>
-
-<section id="confirmation" class="hidden">
-<h2>Подтверди электронную почту</h2>
-<p>Мы отправили письмо на указанную почту. Открой письмо и нажми ссылку подтверждения.</p>
-<p>После подтверждения мы сможем завершить отправку заявки.</p>
+<section id="confirmedSection" class="hidden">
+<h2>Аккаунт подтверждён!</h2>
+<p>Теперь можно переходить к заполнению анкеты курьера.</p>
+<p>Следующим шагом мы подключим анкету и безопасную загрузку документов.</p>
+<button id="logoutButton">Выйти</button>
 </section>
 
 <p id="message"></p>
@@ -108,70 +53,88 @@ const sbClient = window.supabase.createClient(
 const $ = id => document.getElementById(id);
 const message = $('message');
 
-$('startButton').onclick = () => {
-$('welcome').classList.add('hidden');
-$('application').classList.remove('hidden');
-};
+async function checkUser(){
+const {data:{session}} = await sbClient.auth.getSession();
 
-$('backButton').onclick = () => {
-$('application').classList.add('hidden');
-$('welcome').classList.remove('hidden');
-};
+if(session){
+$('authSection').classList.add('hidden');
+$('confirmedSection').classList.remove('hidden');
+message.textContent = 'Ты вошёл в аккаунт: ' + session.user.email;
+}else{
+$('authSection').classList.remove('hidden');
+$('confirmedSection').classList.add('hidden');
+}
+}
 
-$('transport').onchange = () => {
-$('vehicleFields').classList.toggle(
-'hidden',
-!['car','motorcycle'].includes($('transport').value)
-);
-};
-
-$('submitButton').onclick = async () => {
-const button = $('submitButton');
-
-const fullName = $('fullName').value.trim();
-const birthDate = $('birthDate').value;
-const phone = $('phone').value.trim();
-const transport = $('transport').value;
+$('registerButton').onclick = async () => {
 const email = $('email').value.trim();
 const password = $('password').value;
-const passwordAgain = $('passwordAgain').value;
 
-if(!fullName || !birthDate || !phone || !transport || !email) {
-message.textContent = 'Заполни все обязательные поля.';
+if(!email || password.length < 8){
+message.textContent = 'Введи почту и пароль не короче 8 символов.';
 return;
 }
 
-if(new Date(birthDate) >= new Date()) {
-message.textContent = 'Проверь дату рождения.';
-return;
-}
+$('registerButton').disabled = true;
+message.textContent = 'Создаём аккаунт...';
 
-if(password.length < 8 || password !== passwordAgain) {
-message.textContent = 'Проверь пароль и его повтор.';
-return;
+try{
+const {data,error} = await sbClient.auth.signUp({
+email,
+password,
+options:{
+emailRedirectTo:'https://jetkire.biz/courier-register.html'
 }
+});
 
-if(!$('consent').checked) {
-message.textContent = 'Подтверди согласие на обработку данных.';
-return;
+if(error) throw error;
+
+if(data.session){
+message.textContent = 'Аккаунт создан. Ты уже вошёл!';
+}else{
+message.textContent = 'Аккаунт создан! Проверь почту и нажми ссылку подтверждения. Затем вернись на эту страницу и войди.';
 }
-
-const requiredFiles = ['front','back','selfie'];
-if(requiredFiles.some(id => !$ (id).files.length)) {
-message.textContent = 'Приложи удостоверение с двух сторон и селфи.';
-return;
+}catch(error){
+message.textContent = 'Ошибка: ' + error.message;
+}finally{
+$('registerButton').disabled = false;
 }
-
-const motorized = ['car','motorcycle'].includes(transport);
-if(motorized && (!$('license').files.length || !$('vehicle').files.length)) {
-message.textContent = 'Приложи водительское удостоверение и документы на транспорт.';
-return;
-}
-
-message.textContent =
-'Форма пока работает в режиме предварительной проверки. Отправка документов временно отключена до завершения настройки защиты и согласия на обработку персональных данных.';
 };
+
+$('loginButton').onclick = async () => {
+const email = $('email').value.trim();
+const password = $('password').value;
+
+if(!email || !password){
+message.textContent = 'Введи почту и пароль.';
+return;
+}
+
+$('loginButton').disabled = true;
+message.textContent = 'Выполняется вход...';
+
+try{
+const {error} = await sbClient.auth.signInWithPassword({email,password});
+if(error) throw error;
+await checkUser();
+}catch(error){
+message.textContent = 'Ошибка входа: ' + error.message;
+}finally{
+$('loginButton').disabled = false;
+}
+};
+
+$('logoutButton').onclick = async () => {
+await sbClient.auth.signOut();
+message.textContent = 'Ты вышел из аккаунта.';
+await checkUser();
+};
+
+sbClient.auth.onAuthStateChange(() => {
+checkUser();
+});
+
+checkUser();
 </script>
 </body>
 </html>
-
