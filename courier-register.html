@@ -3,121 +3,96 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Регистрация курьера — JETKIREBIZ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Стать курьером — JETKIREBIZ</title>
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #f4f6f8;
-  margin: 0;
-  padding: 20px;
-}
-.container {
-  max-width: 520px;
-  margin: 20px auto;
-  background: white;
-  padding: 22px;
-  border-radius: 14px;
-}
-h1 { color: #172554; text-align: center; }
-label {
-  display: block;
-  margin-top: 14px;
-  font-weight: bold;
-}
-input, select, button {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 12px;
-  margin-top: 7px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  font-size: 16px;
-}
-button {
-  background: #172554;
-  color: white;
-  border: 0;
-  margin-top: 18px;
-  cursor: pointer;
-}
-button:disabled { opacity: .5; }
-.hidden { display: none; }
-.note { color: #555; font-size: 13px; }
-#message { white-space: pre-line; margin-top: 15px; }
+body{margin:0;padding:20px;background:#f3f5f9;font-family:Arial,sans-serif;color:#172554}
+.container{max-width:500px;margin:20px auto;background:white;padding:22px;border-radius:16px}
+h1{text-align:center;font-size:30px}
+h2{font-size:21px}
+p{line-height:1.5}
+label{display:block;font-weight:bold;margin-top:15px}
+input,select,button{box-sizing:border-box;width:100%;padding:13px;margin-top:7px;border:1px solid #ccd2df;border-radius:9px;font-size:16px}
+button{background:#172554;color:white;border:0;font-weight:bold;margin-top:18px}
+button:disabled{opacity:.5}
+.hidden{display:none}
+.note{font-size:13px;color:#64748b}
+#message{white-space:pre-line;color:#166534}
 </style>
 </head>
 <body>
-
 <div class="container">
 <h1>JETKIREBIZ</h1>
-<h2>Регистрация курьера</h2>
+<p style="text-align:center">Доставка рядом. Работа рядом.</p>
 
-<section id="authSection">
-  <p>Создай аккаунт или войди в существующий.</p>
-
-  <label>Электронная почта</label>
-  <input id="email" type="email" autocomplete="email">
-
-  <label>Пароль</label>
-  <input id="password" type="password" autocomplete="new-password">
-
-  <button id="registerButton">Создать аккаунт</button>
-  <button id="loginButton">Войти в аккаунт</button>
+<section id="welcome">
+<h2>Хочешь стать курьером?</h2>
+<p>Присоединяйся к команде JETKIREBIZ. Заполни анкету, подтверди аккаунт и дождись проверки.</p>
+<button id="startButton">Стать курьером</button>
 </section>
 
-<section id="applicationSection" class="hidden">
-  <h2>Анкета курьера</h2>
+<section id="application" class="hidden">
+<h2>Анкета курьера</h2>
 
-  <label>ФИО полностью</label>
-  <input id="fullName" type="text" autocomplete="name">
+<label>ФИО полностью</label>
+<input id="fullName" autocomplete="name">
 
-  <label>Дата рождения</label>
-  <input id="birthDate" type="date">
+<label>Дата рождения</label>
+<input id="birthDate" type="date">
 
-  <label>Телефон</label>
-  <input id="phone" type="tel" placeholder="+996">
+<label>Номер телефона</label>
+<input id="phone" type="tel" placeholder="+996">
 
-  <label>Тип курьера</label>
-  <select id="transportType">
-    <option value="">Выбери транспорт</option>
-    <option value="walking">Пеший курьер</option>
-    <option value="bicycle">Велокурьер</option>
-    <option value="car">Автокурьер</option>
-    <option value="motorcycle">Мотокурьер</option>
-  </select>
+<label>Выбери тип курьера</label>
+<select id="transport">
+<option value="">Выбери транспорт</option>
+<option value="walking">Пеший курьер</option>
+<option value="bicycle">Велокурьер</option>
+<option value="car">Автокурьер</option>
+<option value="motorcycle">Мотокурьер</option>
+</select>
 
-  <label>Удостоверение личности — лицевая сторона</label>
-  <input id="documentFront" type="file" accept="image/*,.pdf">
+<label>Электронная почта</label>
+<input id="email" type="email" autocomplete="email">
 
-  <label>Удостоверение личности — обратная сторона</label>
-  <input id="documentBack" type="file" accept="image/*,.pdf">
+<label>Придумай пароль (минимум 8 символов)</label>
+<input id="password" type="password" autocomplete="new-password">
 
-  <label>Селфи для подтверждения личности</label>
-  <input id="selfie" type="file" accept="image/*">
+<label>Повтори пароль</label>
+<input id="passwordAgain" type="password" autocomplete="new-password">
 
-  <div id="vehicleFields" class="hidden">
-    <label>Водительское удостоверение</label>
-    <input id="driverLicense" type="file" accept="image/*,.pdf">
+<label>Удостоверение личности — лицевая сторона</label>
+<input id="front" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
 
-    <label>Документы на транспорт</label>
-    <input id="vehicleDocument" type="file" accept="image/*,.pdf">
-  </div>
+<label>Удостоверение личности — обратная сторона</label>
+<input id="back" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
 
-  <p class="note">
-    Документы будут доступны только в рамках защищённой проверки заявки.
-    Не отправляй документы, пока не ознакомишься с правилами обработки
-    персональных данных JETKIREBIZ.
-  </p>
+<label>Селфи для проверки личности</label>
+<input id="selfie" type="file" accept="image/jpeg,image/png,image/webp">
 
-  <label>
-    <input id="consent" type="checkbox" style="width:auto">
-    Я согласен(на) на обработку персональных данных
-    для рассмотрения заявки.
-  </label>
+<div id="vehicleFields" class="hidden">
+<label>Водительское удостоверение</label>
+<input id="license" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
 
-  <button id="submitButton">Отправить заявку</button>
-  <button id="logoutButton">Выйти из аккаунта</button>
+<label>Документы на транспорт</label>
+<input id="vehicle" type="file" accept="image/jpeg,image/png,image/webp,application/pdf">
+</div>
+
+<p class="note">Документы содержат персональные данные. До отправки ознакомься с политикой обработки персональных данных JETKIREBIZ. Отправка реальных документов пока отключена до завершения настройки защиты.</p>
+
+<label>
+<input id="consent" type="checkbox" style="width:auto">
+Я согласен(на) на обработку данных для рассмотрения заявки.
+</label>
+
+<button id="submitButton">Продолжить регистрацию</button>
+<button id="backButton" type="button">Назад</button>
+</section>
+
+<section id="confirmation" class="hidden">
+<h2>Подтверди электронную почту</h2>
+<p>Мы отправили письмо на указанную почту. Открой письмо и нажми ссылку подтверждения.</p>
+<p>После подтверждения мы сможем завершить отправку заявки.</p>
 </section>
 
 <p id="message"></p>
@@ -126,241 +101,76 @@ button:disabled { opacity: .5; }
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const sbClient = window.supabase.createClient(
-  'https://aoponpijpmqopfchfhrc.supabase.co',
-  'sb_publishable_TTmNPCllpP8ZCO9UIsJSZg_sd4pl4uz'
+'https://aoponpijpmqopfchfhrc.supabase.co',
+'sb_publishable_TTmNPCllpP8ZCO9UIsJSZg_sd4pl4uz'
 );
 
-const authSection = document.getElementById('authSection');
-const applicationSection = document.getElementById('applicationSection');
-const message = document.getElementById('message');
+const $ = id => document.getElementById(id);
+const message = $('message');
 
-let currentUser = null;
-
-function showMessage(text) {
-  message.textContent = text;
-}
-
-function showApplication() {
-  authSection.classList.add('hidden');
-  applicationSection.classList.remove('hidden');
-}
-
-function showAuth() {
-  authSection.classList.remove('hidden');
-  applicationSection.classList.add('hidden');
-}
-
-async function checkUser() {
-  const { data } = await sbClient.auth.getUser();
-  currentUser = data.user;
-
-  if (currentUser) {
-    showApplication();
-    await loadExistingApplication();
-  } else {
-    showAuth();
-  }
-}
-
-document.getElementById('registerButton').onclick = async () => {
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-
-  if (!email || password.length < 8) {
-    showMessage('Укажи почту и пароль минимум из 8 символов.');
-    return;
-  }
-
-  const { error } = await sbClient.auth.signUp({
-  email,
-  password,
-  options: {
-    emailRedirectTo: 'https://jetkire.biz/courier-register.html'
-  }
-});
-  
-
-  if (error) {
-    showMessage(error.message);
-    return;
-  }
-
-  showMessage(
-    'Аккаунт создан. Проверь электронную почту и подтверди регистрацию, если это требуется.'
-  );
-
-  await checkUser();
+$('startButton').onclick = () => {
+$('welcome').classList.add('hidden');
+$('application').classList.remove('hidden');
 };
 
-document.getElementById('loginButton').onclick = async () => {
-  const email = document.getElementById('email').value.trim();
-  const password = document.getElementById('password').value;
-
-  const { error } = await sbClient.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if (error) {
-    showMessage(error.message);
-    return;
-  }
-
-  await checkUser();
+$('backButton').onclick = () => {
+$('application').classList.add('hidden');
+$('welcome').classList.remove('hidden');
 };
 
-document.getElementById('transportType').onchange = event => {
-  const type = event.target.value;
-  document.getElementById('vehicleFields')
-    .classList.toggle('hidden', !['car', 'motorcycle'].includes(type));
+$('transport').onchange = () => {
+$('vehicleFields').classList.toggle(
+'hidden',
+!['car','motorcycle'].includes($('transport').value)
+);
 };
 
-async function loadExistingApplication() {
-  const { data, error } = await sbClient
-    .from('courier_applications')
-    .select('id,status,admin_note')
-    .eq('courier_id', currentUser.id)
-    .maybeSingle();
+$('submitButton').onclick = async () => {
+const button = $('submitButton');
 
-  if (error) {
-    showMessage('Ошибка загрузки заявки: ' + error.message);
-    return;
-  }
+const fullName = $('fullName').value.trim();
+const birthDate = $('birthDate').value;
+const phone = $('phone').value.trim();
+const transport = $('transport').value;
+const email = $('email').value.trim();
+const password = $('password').value;
+const passwordAgain = $('passwordAgain').value;
 
-  if (data) {
-    showMessage(
-      'Твоя заявка уже существует.\nСтатус: ' +
-      data.status +
-      (data.admin_note ? '\nКомментарий: ' + data.admin_note : '')
-    );
-    document.getElementById('submitButton').disabled = true;
-  }
+if(!fullName || !birthDate || !phone || !transport || !email) {
+message.textContent = 'Заполни все обязательные поля.';
+return;
 }
 
-async function uploadDocument(file, userId, documentType) {
-  if (!file) return null;
-
-  if (file.size > 5 * 1024 * 1024) {
-    throw new Error('Файл не должен превышать 5 МБ.');
-  }
-
-  const allowed = [
-    'image/jpeg',
-    'image/png',
-    'image/webp',
-    'application/pdf'
-  ];
-
-  if (!allowed.includes(file.type)) {
-    throw new Error('Недопустимый формат файла.');
-  }
-
-  const extension = file.name.split('.').pop().toLowerCase();
-  const path =
-    userId + '/' + documentType + '-' +
-    crypto.randomUUID() + '.' + extension;
-
-  const { error } = await sbClient.storage
-    .from('courier-documents')
-    .upload(path, file);
-
-  if (error) throw error;
-
-  return path;
+if(new Date(birthDate) >= new Date()) {
+message.textContent = 'Проверь дату рождения.';
+return;
 }
 
-document.getElementById('submitButton').onclick = async () => {
-  const button = document.getElementById('submitButton');
+if(password.length < 8 || password !== passwordAgain) {
+message.textContent = 'Проверь пароль и его повтор.';
+return;
+}
 
-  try {
-    if (!currentUser) {
-      showMessage('Сначала войди в аккаунт.');
-      return;
-    }
+if(!$('consent').checked) {
+message.textContent = 'Подтверди согласие на обработку данных.';
+return;
+}
 
-    const fullName = document.getElementById('fullName').value.trim();
-    const birthDate = document.getElementById('birthDate').value;
-    const phone = document.getElementById('phone').value.trim();
-    const transport = document.getElementById('transportType').value;
+const requiredFiles = ['front','back','selfie'];
+if(requiredFiles.some(id => !$ (id).files.length)) {
+message.textContent = 'Приложи удостоверение с двух сторон и селфи.';
+return;
+}
 
-    const front = document.getElementById('documentFront').files[0];
-    const back = document.getElementById('documentBack').files[0];
-    const selfie = document.getElementById('selfie').files[0];
+const motorized = ['car','motorcycle'].includes(transport);
+if(motorized && (!$('license').files.length || !$('vehicle').files.length)) {
+message.textContent = 'Приложи водительское удостоверение и документы на транспорт.';
+return;
+}
 
-    if (!fullName || !birthDate || !phone || !transport ||
-        !front || !back || !selfie) {
-      showMessage('Заполни все обязательные поля и приложи документы.');
-      return;
-    }
-
-    if (!document.getElementById('consent').checked) {
-      showMessage('Необходимо подтвердить согласие.');
-      return;
-    }
-
-    if (new Date(birthDate) >= new Date()) {
-      showMessage('Проверь дату рождения.');
-      return;
-    }
-
-    const isMotorized = ['car', 'motorcycle'].includes(transport);
-    const license = document.getElementById('driverLicense').files[0];
-    const vehicle = document.getElementById('vehicleDocument').files[0];
-
-    if (isMotorized && (!license || !vehicle)) {
-      showMessage('Для моторизованного транспорта приложи необходимые документы.');
-      return;
-    }
-
-    button.disabled = true;
-    showMessage('Загружаем документы...');
-
-    const frontPath = await uploadDocument(front, currentUser.id, 'id-front');
-    const backPath = await uploadDocument(back, currentUser.id, 'id-back');
-    const selfiePath = await uploadDocument(selfie, currentUser.id, 'selfie');
-
-    const licensePath = license
-      ? await uploadDocument(license, currentUser.id, 'license')
-      : null;
-
-    const vehiclePath = vehicle
-      ? await uploadDocument(vehicle, currentUser.id, 'vehicle')
-      : null;
-
-    const { error } = await sbClient
-      .from('courier_applications')
-      .insert({
-        courier_id: currentUser.id,
-        full_name: fullName,
-        birth_date: birthDate,
-        phone,
-        transport_type: transport,
-        id_document_front: frontPath,
-        id_document_back: backPath,
-        selfie_path: selfiePath,
-        driver_license_path: licensePath,
-        vehicle_document_path: vehiclePath
-      });
-
-    if (error) throw error;
-
-    showMessage('Заявка отправлена! Ожидай проверки администратора.');
-    button.disabled = true;
-
-  } catch (error) {
-    showMessage('Ошибка: ' + error.message);
-    button.disabled = false;
-  }
+message.textContent =
+'Форма пока работает в режиме предварительной проверки. Отправка документов временно отключена до завершения настройки защиты и согласия на обработку персональных данных.';
 };
-
-document.getElementById('logoutButton').onclick = async () => {
-  await sbClient.auth.signOut();
-  currentUser = null;
-  showAuth();
-  showMessage('Ты вышел из аккаунта.');
-};
-
-checkUser();
 </script>
 </body>
 </html>
