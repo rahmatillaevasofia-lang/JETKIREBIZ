@@ -102,9 +102,10 @@ document.getElementById('loginButton').addEventListener('click', async () => {
     loginPanel.hidden = true;
     adminContent.hidden = false;
 
-        await loadPartners();
-    await loadCouriers();
-    await loadOrders();
+        await loadTariff();
+await loadPartners();
+await loadCouriers();
+await loadOrders();
 
   } catch (error) {
     message.textContent = error.message || 'Ошибка входа.';
@@ -112,8 +113,65 @@ document.getElementById('loginButton').addEventListener('click', async () => {
     button.disabled = false;
   }
 });
+async function loadTariff() {
+  const message = document.getElementById('tariffMessage');
 
-async function loadPartners() {
+  const { data, error } = await sbClient
+    .from('courier_tariffs')
+    .select('base_payout_som, per_km_som')
+    .eq('id', 1)
+    .single();
+
+  if (error) {
+    message.textContent = 'Ошибка загрузки тарифа: ' + error.message;
+    return;
+  }
+
+  document.getElementById('basePayout').value = data.base_payout_som;
+  document.getElementById('perKmPayout').value = data.per_km_som;
+}
+
+async function saveTariff() {
+  const message = document.getElementById('tariffMessage');
+  const button = document.getElementById('saveTariffButton');
+
+  const base = Number(document.getElementById('basePayout').value);
+  const perKm = Number(document.getElementById('perKmPayout').value);
+
+  if (!Number.isFinite(base) || !Number.isFinite(perKm) ||
+      base < 0 || perKm < 0 ||
+      document.getElementById('basePayout').value === '' ||
+      document.getElementById('perKmPayout').value === '') {
+    message.textContent = 'Укажи корректные суммы.';
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = 'Сохранение...';
+
+  const { error } = await sbClient
+    .from('courier_tariffs')
+    .update({
+      base_payout_som: base,
+      per_km_som: perKm,
+      updated_at: new Date().toISOString()
+    })
+    .eq('id', 1);
+
+  button.disabled = false;
+
+  if (error) {
+    message.textContent = 'Ошибка сохранения: ' + error.message;
+    return;
+  }
+
+  message.textContent = 'Тариф успешно сохранён!';
+}
+
+document.getElementById('saveTariffButton')
+  .addEventListener('click', saveTariff);
+
+  async function loadPartners() {
   const list = document.getElementById('partnersList');
   list.textContent = 'Загрузка магазинов...';
 
