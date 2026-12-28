@@ -53,7 +53,12 @@
     <h2>Управление курьерами</h2>
     <div id="couriersList">Загрузка курьеров...</div>
   </section>
-
+<section class="panel">
+  <h2>Заявки курьеров</h2>
+  <div id="courierApplicationsList">
+    Загрузка заявок...
+  </div>
+</section>
   <section class="panel">
     <h2>Все заказы JETKIREBIZ</h2>
     <div id="ordersList">Загрузка заказов...</div>
@@ -229,6 +234,108 @@ document.getElementById('saveTariffButton')
     list.appendChild(card);
   });
 }
+  
+async function loadCourierApplications() {
+  const list = document.getElementById('courierApplicationsList');
+  list.textContent = 'Загрузка заявок...';
+
+  const { data, error } = await sbClient
+    .from('courier_applications')
+    .select('id,courier_id,full_name,birth_date,phone,transport_type,status,created_at')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    list.textContent = 'Ошибка загрузки заявок: ' + error.message;
+    return;
+  }
+
+  list.replaceChildren();
+
+  if (!data || data.length === 0) {
+    list.textContent = 'Заявок пока нет.';
+    return;
+  }
+
+  const transportNames = {
+    bicycle: 'Велокурьер',
+    car: 'Автокурьер',
+    motorcycle: 'Мотокурьер'
+  };
+
+  data.forEach(application => {
+    const card = document.createElement('div');
+    card.className = 'item';
+
+    const info = document.createElement('p');
+    info.textContent =
+      'ФИО: ' + application.full_name +
+      '\nДата рождения: ' + application.birth_date +
+      '\nТелефон: ' + application.phone +
+      '\nТранспорт: ' + (transportNames[application.transport_type] || application.transport_type) +
+      '\nСтатус: ' + application.status +
+      '\nДата заявки: ' + new Date(application.created_at).toLocaleString('ru-RU');
+    info.style.whiteSpace = 'pre-line';
+
+    card.appendChild(info);
+
+    if (application.status === 'pending' || application.status === 'needs_info') {
+      const approveButton = document.createElement('button');
+      approveButton.textContent = 'Одобрить';
+
+      approveButton.addEventListener('click', async () => {
+        if (!confirm('Одобрить заявку и активировать курьера?')) return;
+
+        approveButton.disabled = true;
+
+        const { error } = await sbClient.rpc('review_courier_application', {
+          p_application_id: application.id,
+          p_status: 'approved',
+          p_admin_note: null
+        });
+
+        if (error) {
+          alert('Ошибка одобрения: ' + error.message);
+          approveButton.disabled = false;
+          return;
+        }
+
+        alert('Заявка одобрена. Курьер активирован.');
+        await loadCourierApplications();
+        await loadCouriers();
+      });
+
+      const rejectButton = document.createElement('button');
+      rejectButton.textContent = 'Отклонить';
+      rejectButton.style.background = '#b91c1c';
+
+      rejectButton.addEventListener('click', async () => {
+        if (!confirm('Отклонить эту заявку?')) return;
+
+        rejectButton.disabled = true;
+
+        const { error } = await sbClient.rpc('review_courier_application', {
+          p_application_id: application.id,
+          p_status: 'rejected',
+          p_admin_note: 'Заявка отклонена администратором'
+        });
+
+        if (error) {
+          alert('Ошибка: ' + error.message);
+          rejectButton.disabled = false;
+          return;
+        }
+
+        alert('Заявка отклонена.');
+        await loadCourierApplications();
+      });
+
+      card.append(approveButton, rejectButton);
+    }
+
+    list.appendChild(card);
+  });
+}
+
 async function loadCouriers() {
   const list = document.getElementById('couriersList');
   list.textContent = 'Загрузка курьеров...';
@@ -281,6 +388,7 @@ async function loadCouriers() {
 
       alert('Статус курьера изменён.');
       await loadCouriers();
+      
     });
 
     card.append(info, button);
