@@ -172,9 +172,13 @@ document.getElementById('registerButton').onclick = async () => {
   }
 
   const { error } = await sbClient.auth.signUp({
-    email,
-    password
-  });
+  email,
+  password,
+  options: {
+    emailRedirectTo: 'https://jetkire.biz/courier-register.html'
+  }
+});
+  
 
   if (error) {
     showMessage(error.message);
