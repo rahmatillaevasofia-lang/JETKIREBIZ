@@ -171,23 +171,81 @@ async function loadMyOrders() {
     return;
   }
 
-  data.forEach(order => {
-    const card = document.createElement('div');
-    card.className = 'item';
+  
+data.forEach(order => {
+  const card = document.createElement('div');
+  card.className = 'item';
 
-    const info = document.createElement('p');
-    info.textContent =
-      'Покупатель: ' + order.customer_name +
-      '\nТелефон: ' + order.customer_phone +
-      '\nАдрес: ' + order.delivery_address +
-      '\nСтатус: ' + order.status +
-      '\nСумма: ' + order.total_som + ' сом';
-    info.style.whiteSpace = 'pre-line';
+  const info = document.createElement('p');
+  info.textContent =
+    'Покупатель: ' + order.customer_name +
+    '\nТелефон: ' + order.customer_phone +
+    '\nАдрес: ' + order.delivery_address +
+    '\nСтатус: ' + order.status +
+    '\nСумма: ' + order.total_som + ' сом';
+  info.style.whiteSpace = 'pre-line';
 
-    card.appendChild(info);
-    list.appendChild(card);
-  });
-}
+  card.appendChild(info);
+
+  if (order.status === 'accepted') {
+    const button = document.createElement('button');
+    button.textContent = 'Начать доставку';
+
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+
+      const { error } = await sbClient.rpc(
+        'update_courier_order_status',
+        {
+          p_order_id: order.id,
+          p_status: 'on_the_way'
+        }
+      );
+
+      if (error) {
+        alert('Ошибка: ' + error.message);
+        button.disabled = false;
+        return;
+      }
+
+      alert('Доставка началась!');
+      await loadMyOrders();
+    });
+
+    card.appendChild(button);
+  }
+
+  if (order.status === 'on_the_way') {
+    const button = document.createElement('button');
+    button.textContent = 'Подтвердить доставку';
+
+    button.addEventListener('click', async () => {
+      button.disabled = true;
+
+      const { error } = await sbClient.rpc(
+        'update_courier_order_status',
+        {
+          p_order_id: order.id,
+          p_status: 'delivered'
+        }
+      );
+
+      if (error) {
+        alert('Ошибка: ' + error.message);
+        button.disabled = false;
+        return;
+      }
+
+      alert('Заказ доставлен!');
+      await loadMyOrders();
+    });
+
+    card.appendChild(button);
+  }
+
+  list.appendChild(card);
+});
+
 
 document.getElementById('refreshButton').addEventListener('click', async () => {
   await loadAvailableOrders();
