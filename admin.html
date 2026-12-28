@@ -29,28 +29,39 @@
     <button id="loginButton">Войти</button>
     <p id="message"></p>
   </section>
+<div id="adminContent" hidden>
 
-  <div id="adminContent" hidden>
-        <section class="panel">
-      <h2>Управление магазинами</h2>
-      <div id="partnersList">Загрузка магазинов...</div>
-    </section>
+  <section class="panel">
+    <h2>Настройка оплаты курьерам</h2>
 
-    <section class="panel">
-      <h2>Управление курьерами</h2>
-      <div id="couriersList">Загрузка курьеров...</div>
-    </section>
+    <label>Минимальная оплата (сом)</label>
+    <input id="basePayout" type="number" min="0" value="50">
 
-    <section class="panel">
-      <h2>Все заказы JETKIREBIZ</h2>
-      <div id="ordersList">Загрузка заказов...</div>
-    </section>
-      <div id="ordersList">Загрузка заказов...</div>
-    </section>
+    <label>Доплата за 1 км (сом)</label>
+    <input id="perKmPayout" type="number" min="0" value="15">
 
-    <button id="logoutButton">Выйти из админ-панели</button>
-  </div>
+    <button id="saveTariffButton">Сохранить тариф</button>
+    <p id="tariffMessage"></p>
+  </section>
+
+  <section class="panel">
+    <h2>Управление магазинами</h2>
+    <div id="partnersList">Загрузка магазинов...</div>
+  </section>
+
+  <section class="panel">
+    <h2>Управление курьерами</h2>
+    <div id="couriersList">Загрузка курьеров...</div>
+  </section>
+
+  <section class="panel">
+    <h2>Все заказы JETKIREBIZ</h2>
+    <div id="ordersList">Загрузка заказов...</div>
+  </section>
+
+  <button id="logoutButton">Выйти из админ-панели</button>
 </div>
+  
 
 <script>
 const SUPABASE_URL = 'https://aoponpijpmqopfchfhrc.supabase.co';
