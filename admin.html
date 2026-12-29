@@ -235,7 +235,7 @@ document.getElementById('saveTariffButton')
     list.appendChild(card);
   });
 }
-  
+
 async function loadCourierApplications() {
   const list = document.getElementById('courierApplicationsList');
   list.textContent = 'Загрузка заявок...';
@@ -284,7 +284,7 @@ async function loadCourierApplications() {
       approveButton.textContent = 'Одобрить';
 
       approveButton.addEventListener('click', async () => {
-        if (!confirm('Одобрить заявку и активировать курьера?')) return;
+        if (!confirm('Одобрить заявку?')) return;
 
         approveButton.disabled = true;
 
@@ -300,7 +300,7 @@ async function loadCourierApplications() {
           return;
         }
 
-        alert('Заявка одобрена. Курьер активирован.');
+        alert('Заявка одобрена!');
         await loadCourierApplications();
         await loadCouriers();
       });
@@ -333,9 +333,44 @@ async function loadCourierApplications() {
       card.append(approveButton, rejectButton);
     }
 
+    if (application.status === 'approved' && !application.courier_id) {
+      const codeButton = document.createElement('button');
+      codeButton.textContent = 'Выдать код активации';
+
+      codeButton.addEventListener('click', async () => {
+        if (!confirm('Создать новый код активации? Предыдущий код, если был, перестанет работать.')) return;
+
+        codeButton.disabled = true;
+        codeButton.textContent = 'Создаём код...';
+
+        const { data: token, error } = await sbClient.rpc(
+          'issue_courier_activation_code',
+          { p_application_id: application.id }
+        );
+
+        if (error) {
+          alert('Ошибка создания кода: ' + error.message);
+          codeButton.disabled = false;
+          codeButton.textContent = 'Выдать код активации';
+          return;
+        }
+
+        alert(
+          'КОД АКТИВАЦИИ:\n\n' + token +
+          '\n\nДействует 24 часа. Скопируй и передай лично проверенному курьеру. Не публикуй код.'
+        );
+
+        codeButton.textContent = 'Код создан';
+      });
+
+      card.appendChild(codeButton);
+    }
+
     list.appendChild(card);
   });
 }
+  
+
 
 async function loadCouriers() {
   const list = document.getElementById('couriersList');
