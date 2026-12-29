@@ -4,39 +4,64 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JETKIREBIZ — Курьеры</title>
+<title>JETKIREBIZ — Заявка курьера</title>
 <style>
-body{margin:0;padding:18px;background:#f3f5f9;font-family:Arial,sans-serif;color:#172554}
-.container{max-width:480px;margin:25px auto;background:white;padding:22px;border-radius:16px}
+body {
+  margin:0;
+  padding:18px;
+  background:#f3f5f9;
+  font-family:Arial,sans-serif;
+  color:#172554;
+}
+.container {
+  max-width:480px;
+  margin:25px auto;
+  background:white;
+  padding:22px;
+  border-radius:16px;
+}
 h1{text-align:center}
-input,select,button{box-sizing:border-box;width:100%;padding:14px;margin-top:12px;border:1px solid #ccd2df;border-radius:9px;font-size:16px}
-button{background:#172554;color:white;border:0;font-weight:bold}
-.hidden{display:none}
-label{display:block;margin-top:16px;font-weight:bold}
-#message{white-space:pre-line;line-height:1.5}
-.note{font-size:13px;color:#64748b;line-height:1.5}
+label {
+  display:block;
+  margin-top:16px;
+  font-weight:bold;
+}
+input,select,button {
+  box-sizing:border-box;
+  width:100%;
+  padding:14px;
+  margin-top:10px;
+  border:1px solid #ccd2df;
+  border-radius:9px;
+  font-size:16px;
+}
+button {
+  background:#172554;
+  color:white;
+  border:0;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:disabled {
+  opacity:.6;
+}
+.note {
+  font-size:13px;
+  color:#64748b;
+  line-height:1.5;
+}
+#message {
+  white-space:pre-line;
+  line-height:1.5;
+  margin-top:16px;
+}
 </style>
 </head>
 <body>
+
 <div class="container">
 <h1>JETKIREBIZ</h1>
-<p style="text-align:center">Регистрация курьера</p>
-
-<section id="authSection">
-<h2>Создать аккаунт</h2>
-<input id="email" type="email" placeholder="Электронная почта">
-<input id="password" type="password" placeholder="Пароль (минимум 8 символов)">
-<button id="registerButton">Создать аккаунт</button>
-
-<hr style="margin:24px 0;border:0;border-top:1px solid #ddd">
-
-<h2>Уже есть аккаунт?</h2>
-<button id="loginButton">Войти</button>
-</section>
-
-<section id="applicationSection" class="hidden">
-<h2>Анкета курьера</h2>
-<p>Заполни данные для рассмотрения заявки.</p>
+<p style="text-align:center">Заявка на работу курьером</p>
 
 <label>ФИО полностью</label>
 <input id="fullName" type="text" placeholder="Имя и фамилия">
@@ -56,19 +81,12 @@ label{display:block;margin-top:16px;font-weight:bold}
 </select>
 
 <p class="note">
-После отправки предварительной заявки мы добавим безопасную загрузку удостоверения личности, селфи и необходимых документов на транспорт. Пока не отправляй настоящие документы.
+После отправки анкета поступит администратору JETKIREBIZ на проверку.
+Пока не отправляй фотографии документов.
 </p>
 
 <button id="submitButton">Отправить заявку</button>
-</section>
 
-<section id="submittedSection" class="hidden">
-<h2>Заявка отправлена!</h2>
-<p>Твоя заявка принята и ожидает проверки администратором JETKIREBIZ.</p>
-<p id="applicationStatus"></p>
-</section>
-
-<button id="logoutButton" class="hidden">Выйти из аккаунта</button>
 <p id="message"></p>
 </div>
 
@@ -80,170 +98,58 @@ const sbClient = window.supabase.createClient(
 );
 
 const $ = id => document.getElementById(id);
-const message = $('message');
 
-function showSection(section){
-['authSection','applicationSection','submittedSection'].forEach(id=>{
-$(id).classList.add('hidden');
-});
-$(section).classList.remove('hidden');
-}
+$('submitButton').onclick = async () => {
+  const fullName = $('fullName').value.trim();
+  const birthDate = $('birthDate').value;
+  const phone = $('phone').value.trim();
+  const transport = $('transport').value;
+  const message = $('message');
+  const button = $('submitButton');
 
-async function checkUser(){
-const {data:{session},error} = await sbClient.auth.getSession();
+  if (!fullName || !birthDate || !phone || !transport) {
+    message.textContent = 'Заполни все поля анкеты.';
+    return;
+  }
 
-if(error){
-message.textContent = 'Ошибка проверки аккаунта: '+error.message;
-return;
-}
+  if (new Date(birthDate + 'T00:00:00') >= new Date()) {
+    message.textContent = 'Проверь дату рождения.';
+    return;
+  }
 
-if(!session){
-showSection('authSection');
-$('logoutButton').classList.add('hidden');
-return;
-}
+  button.disabled = true;
+  message.textContent = 'Отправляем заявку...';
 
-$('logoutButton').classList.remove('hidden');
-message.textContent = 'Вход выполнен: '+session.user.email;
+  try {
+    const { error } = await sbClient.rpc(
+      'submit_courier_application',
+      {
+        p_full_name: fullName,
+        p_birth_date: birthDate,
+        p_phone: phone,
+        p_transport_type: transport
+      }
+    );
 
-const {data:application,error:appError} = await sbClient
-.from('courier_applications')
-.select('id,status')
-.eq('courier_id',session.user.id)
-.maybeSingle();
+    if (error) throw error;
 
-if(appError){
-message.textContent = 'Ошибка загрузки заявки: '+appError.message;
-return;
-}
+    message.textContent =
+      'Заявка успешно отправлена!\nОжидай проверки администратором JETKIREBIZ.';
 
-if(application){
-showSection('submittedSection');
-$('applicationStatus').textContent =
-'Статус заявки: '+application.status;
-}else{
-showSection('applicationSection');
-}
-}
+    $('fullName').value = '';
+    $('birthDate').value = '';
+    $('phone').value = '';
+    $('transport').value = '';
 
-$('registerButton').onclick = async ()=>{
-const email = $('email').value.trim();
-const password = $('password').value;
+    button.textContent = 'Заявка отправлена';
+    button.disabled = true;
 
-if(!email || password.length<8){
-message.textContent='Введи почту и пароль не короче 8 символов.';
-return;
-}
-
-$('registerButton').disabled=true;
-message.textContent='Создаём аккаунт...';
-
-try{
-const {data,error}=await sbClient.auth.signUp({
-email,
-password,
-options:{
-emailRedirectTo:'https://jetkire.biz/courier-register.html'
-}
-});
-
-if(error) throw error;
-
-if(data.session){
-await checkUser();
-}else{
-message.textContent='Аккаунт создан! Подтверди почту по ссылке из письма, затем вернись сюда и войди.';
-}
-}catch(error){
-message.textContent='Ошибка: '+error.message;
-}finally{
-$('registerButton').disabled=false;
-}
+  } catch (error) {
+    message.textContent = 'Ошибка отправки: ' + error.message;
+    button.disabled = false;
+  }
 };
-
-$('loginButton').onclick = async ()=>{
-const email=$('email').value.trim();
-const password=$('password').value;
-
-if(!email || !password){
-message.textContent='Введи почту и пароль.';
-return;
-}
-
-$('loginButton').disabled=true;
-message.textContent='Выполняется вход...';
-
-try{
-const {error}=await sbClient.auth.signInWithPassword({email,password});
-if(error) throw error;
-await checkUser();
-}catch(error){
-message.textContent='Ошибка входа: '+error.message;
-}finally{
-$('loginButton').disabled=false;
-}
-};
-
-$('submitButton').onclick = async ()=>{
-const {data:{session}}=await sbClient.auth.getSession();
-
-if(!session){
-message.textContent='Сначала войди в аккаунт.';
-showSection('authSection');
-return;
-}
-
-const fullName=$('fullName').value.trim();
-const birthDate=$('birthDate').value;
-const phone=$('phone').value.trim();
-const transport=$('transport').value;
-
-if(!fullName || !birthDate || !phone || !transport){
-message.textContent='Заполни все поля анкеты.';
-return;
-}
-
-if(new Date(birthDate)>=new Date()){
-message.textContent='Проверь дату рождения.';
-return;
-}
-
-$('submitButton').disabled=true;
-message.textContent='Отправляем заявку...';
-
-try{
-const {error}=await sbClient
-.from('courier_applications')
-.insert({
-courier_id:session.user.id,
-full_name:fullName,
-birth_date:birthDate,
-phone:phone,
-transport_type:transport,
-status:'pending'
-});
-
-if(error) throw error;
-
-showSection('submittedSection');
-$('applicationStatus').textContent='Статус заявки: pending';
-message.textContent='Заявка успешно отправлена!';
-}catch(error){
-message.textContent='Ошибка отправки: '+error.message;
-}finally{
-$('submitButton').disabled=false;
-}
-};
-
-$('logoutButton').onclick=async()=>{
-await sbClient.auth.signOut();
-message.textContent='Ты вышел из аккаунта.';
-showSection('authSection');
-$('logoutButton').classList.add('hidden');
-};
-
-checkUser();
 </script>
+
 </body>
 </html>
-
