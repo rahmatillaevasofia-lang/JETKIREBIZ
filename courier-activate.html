@@ -1,1 +1,191 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JETKIREBIZ — Активация курьера</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#f3f5f9;font-family:Arial,sans-serif;color:#172554}
+.container{max-width:440px;margin:30px auto;background:white;padding:24px;border-radius:18px;box-shadow:0 5px 25px #00000010}
+h2{text-align:center;color:#1d4ed8}
+p{line-height:1.5}
+input{width:100%;padding:14px;margin:8px 0 14px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px}
+button{width:100%;padding:14px;margin:7px 0;background:#2563eb;color:white;border:0;border-radius:9px;font-size:16px;font-weight:bold}
+button:disabled{opacity:.6}
+.secondary{background:#475569}
+#message{white-space:pre-line;margin-top:15px;line-height:1.5}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>JETKIREBIZ</h2>
+<p><b>Активация аккаунта курьера</b></p>
+
+<div id="signupSection">
+<p>Шаг 1. Создай аккаунт</p>
+<input id="signupEmail" type="email" placeholder="Электронная почта">
+<input id="signupPassword" type="password" placeholder="Пароль (минимум 8 символов)">
+<button id="signupButton">Создать аккаунт</button>
+</div>
+
+<hr>
+
+<div id="loginSection">
+<p>Уже создал аккаунт? Войди после подтверждения почты.</p>
+<input id="loginEmail" type="email" placeholder="Электронная почта">
+<input id="loginPassword" type="password" placeholder="Пароль">
+<button id="loginButton" class="secondary">Войти</button>
+</div>
+
+<hr>
+
+<div id="activationSection" class="hidden">
+<p>Шаг 2. Введи личный код активации, который выдал администратор.</p>
+<input id="activationCode" type="text" placeholder="Код активации">
+<button id="activateButton">Активировать аккаунт</button>
+</div>
+
+<p id="message"></p>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://aoponpijpmqopfchfhrc.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_TTmNPCllpP8ZCO9UIsJSZg_sd4pl4uz';
+
+
+const sbClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+const message = document.getElementById('message');
+
+async function checkSession() {
+  const { data, error } = await sbClient.auth.getSession();
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  if (data.session) {
+    document.getElementById('activationSection').classList.remove('hidden');
+    document.getElementById('signupSection').classList.add('hidden');
+    document.getElementById('loginSection').classList.add('hidden');
+    message.textContent = 'Вы вошли в аккаунт. Теперь введи код активации.';
+  }
+}
+
+document.getElementById('signupButton').addEventListener('click', async () => {
+  const email = document.getElementById('signupEmail').value.trim();
+  const password = document.getElementById('signupPassword').value;
+
+  if (!email || password.length < 8) {
+    message.textContent = 'Укажи почту и пароль не короче 8 символов.';
+    return;
+  }
+
+  const button = document.getElementById('signupButton');
+  button.disabled = true;
+  message.textContent = 'Создаём аккаунт...';
+
+  try {
+    const { data, error } = await sbClient.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: window.location.origin + '/courier-activate.html'
+      }
+    });
+
+    if (error) throw error;
+
+    if (data.session) {
+      await checkSession();
+      message.textContent = 'Аккаунт создан. Теперь введи код активации.';
+    } else {
+      message.textContent =
+        'Аккаунт создан! Проверь почту и подтверди регистрацию. Затем вернись на эту страницу и войди.';
+    }
+  } catch (error) {
+    message.textContent = 'Ошибка: ' + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.getElementById('loginButton').addEventListener('click', async () => {
+  const email = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const button = document.getElementById('loginButton');
+
+  if (!email || !password) {
+    message.textContent = 'Заполни почту и пароль.';
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = 'Выполняется вход...';
+
+  try {
+    const { error } = await sbClient.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    await checkSession();
+  } catch (error) {
+    message.textContent = 'Ошибка входа: ' + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.getElementById('activateButton').addEventListener('click', async () => {
+  const token = document.getElementById('activationCode').value.trim();
+  const button = document.getElementById('activateButton');
+
+  if (token.length !== 64) {
+    message.textContent = 'Проверь код активации. Он должен содержать 64 символа.';
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = 'Активируем аккаунт...';
+
+  try {
+    const { data: sessionData } = await sbClient.auth.getSession();
+
+    if (!sessionData.session) {
+      throw new Error('Сначала войди в аккаунт.');
+    }
+
+    const { error } = await sbClient.rpc('activate_courier_account', {
+      p_token: token
+    });
+
+    if (error) throw error;
+
+    message.textContent = 'Аккаунт курьера успешно активирован! Сейчас откроется кабинет.';
+    document.getElementById('activationCode').value = '';
+
+    setTimeout(() => {
+      window.location.href = '/courier.html';
+    }, 1800);
+
+  } catch (error) {
+    message.textContent = 'Ошибка активации: ' + error.message;
+    button.disabled = false;
+  }
+});
+
+checkSession();
+</script>
+</body>
+</html>
