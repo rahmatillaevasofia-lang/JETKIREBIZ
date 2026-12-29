@@ -1,1 +1,194 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JETKIREBIZ — Кабинет партнёра</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{margin:0;padding:18px;background:#f3f5f9;font-family:Arial,sans-serif;color:#172554}
+.container{max-width:600px;margin:25px auto}
+.card{background:white;padding:20px;border-radius:16px;margin-bottom:16px}
+h1{font-size:24px}
+input{box-sizing:border-box;width:100%;padding:13px;margin:8px 0;border:1px solid #cbd5e1;border-radius:9px}
+button{padding:12px 16px;border:0;border-radius:9px;background:#2563eb;color:white;font-weight:bold;margin:5px 0;cursor:pointer}
+.secondary{background:#64748b}
+.item{padding:12px 0;border-bottom:1px solid #e2e8f0}
+.muted{color:#64748b;font-size:14px}
+#cabinet{display:none}
+</style>
+</head>
+<body>
+<div class="container">
 
+<div class="card">
+<h1>JETKIREBIZ</h1>
+<p>Кабинет партнёра</p>
+</div>
+
+<div class="card" id="login">
+<h3>Вход для партнёра</h3>
+<input id="email" type="email" placeholder="Электронная почта">
+<input id="password" type="password" placeholder="Пароль">
+<button onclick="loginPartner()">Войти</button>
+<p id="loginMessage" class="muted"></p>
+</div>
+
+<div id="cabinet">
+<div class="card">
+<h2 id="shopName">Мой магазин</h2>
+<p id="shopInfo" class="muted"></p>
+<button class="secondary" onclick="logout()">Выйти</button>
+</div>
+
+<div class="card">
+<h3>Мои товары</h3>
+<div id="productsList">Загрузка...</div>
+</div>
+
+<div class="card">
+<h3>Мои заказы</h3>
+<div id="ordersList">Загрузка...</div>
+</div>
+</div>
+
+</div>
+
+<script>
+const SUPABASE_URL = 'https://aoponpijpmqopfchfhrc.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_TTmNPCllpP8ZCO9UIsJSZg_sd4pl4uz';
+const sbClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let myPartner = null;
+
+async function loginPartner(){
+ const email = document.getElementById('email').value.trim();
+ const password = document.getElementById('password').value;
+ const message = document.getElementById('loginMessage');
+
+ message.textContent = 'Входим...';
+
+ const {data,error} = await sbClient.auth.signInWithPassword({email,password});
+
+ if(error){
+  message.textContent = 'Ошибка входа: ' + error.message;
+  return;
+ }
+
+ await loadPartner();
+}
+
+async function loadPartner(){
+ const {data:{user}} = await sbClient.auth.getUser();
+
+ if(!user){
+  document.getElementById('loginMessage').textContent = 'Войдите в аккаунт.';
+  return;
+ }
+
+ const {data:profile,error:profileError} = await sbClient
+  .from('profiles')
+  .select('role')
+  .eq('id',user.id)
+  .single();
+
+ if(profileError || profile.role !== 'partner'){
+  document.getElementById('loginMessage').textContent = 'У этого аккаунта нет роли партнёра.';
+  await sbClient.auth.signOut();
+  return;
+ }
+
+ const {data:partner,error} = await sbClient
+  .from('partners')
+  .select('id,name,category,address,is_active')
+  .eq('owner_id',user.id)
+  .maybeSingle();
+
+ if(error || !partner){
+  document.getElementById('loginMessage').textContent = 'Магазин не найден или нет доступа.';
+  return;
+ }
+
+ myPartner = partner;
+
+ document.getElementById('login').style.display='none';
+ document.getElementById('cabinet').style.display='block';
+ document.getElementById('shopName').textContent=partner.name;
+ document.getElementById('shopInfo').textContent=
+  (partner.category || '') + ' · ' + (partner.address || '') +
+  (partner.is_active ? ' · Активен' : ' · Отключён');
+
+ await Promise.all([loadProducts(),loadOrders()]);
+}
+
+async function loadProducts(){
+ const list=document.getElementById('productsList');
+ list.textContent='Загрузка товаров...';
+
+ const {data,error}=await sbClient
+  .from('products')
+  .select('*')
+  .eq('partner_id',myPartner.id)
+  .order('id',{ascending:false});
+
+ if(error){
+  list.textContent='Ошибка загрузки: '+error.message;
+  return;
+ }
+
+ if(!data || data.length===0){
+  list.textContent='Пока нет товаров.';
+  return;
+ }
+
+ list.innerHTML='';
+ data.forEach(p=>{
+  const item=document.createElement('div');
+  item.className='item';
+  item.textContent=(p.name || 'Товар')+' · '+(p.price ?? '—')+' сом'+
+   (p.is_available ? ' · Доступен' : ' · Недоступен');
+  list.appendChild(item);
+ });
+}
+
+async function loadOrders(){
+ const list=document.getElementById('ordersList');
+ list.textContent='Загрузка заказов...';
+
+ const {data,error}=await sbClient
+  .from('orders')
+  .select('*')
+  .eq('partner_id',myPartner.id)
+  .order('created_at',{ascending:false});
+
+ if(error){
+  list.textContent='Ошибка загрузки: '+error.message;
+  return;
+ }
+
+ if(!data || data.length===0){
+  list.textContent='Пока нет заказов.';
+  return;
+ }
+
+ list.innerHTML='';
+ data.forEach(o=>{
+  const item=document.createElement('div');
+  item.className='item';
+  item.textContent='Заказ № '+o.id+' · Статус: '+o.status+
+   ' · Сумма: '+(o.total ?? '—')+' сом';
+  list.appendChild(item);
+ });
+}
+
+async function logout(){
+ await sbClient.auth.signOut();
+ location.reload();
+}
+
+sbClient.auth.getSession().then(({data})=>{
+ if(data.session) loadPartner();
+});
+</script>
+</body>
+</html>
