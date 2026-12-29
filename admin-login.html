@@ -46,7 +46,10 @@ h1{color:#12a66a}
 </div>
 
 <div class="panel">
-<h2>Все заказы JETKIREBIZ</h2>
+<h2>Все заказы JETKIREBIZ</h2><div class="panel">
+<h2>Курьеры и заявки</h2>
+<div id="couriersList">Загрузка...</div>
+</div>
 <div id="ordersList">Загрузка...</div>
 </div>
 </section>
@@ -169,6 +172,163 @@ list.appendChild(card);
 }
 
 loginButton.addEventListener('click',async()=>{
+async function loadCouriers(){
+const list = document.getElementById('couriersList');
+list.textContent = 'Загрузка курьеров...';
+
+const {data:applications,error} = await sbClient
+.from('courier_applications')
+.select('id,courier_id,full_name,birth_date,phone,transport_type,status,created_at')
+.order('created_at',{ascending:false});
+
+if(error){
+list.textContent = 'Ошибка загрузки заявок: '+error.message;
+return;
+}
+
+const {data:accounts,error:accountsError} = await sbClient
+.from('courier_accounts')
+.select('id,is_active,created_at');
+
+if(accountsError){
+list.textContent = 'Ошибка загрузки аккаунтов: '+accountsError.message;
+return;
+}
+
+list.replaceChildren();
+
+if(!applications || !applications.length){
+list.textContent = 'Заявок пока нет.';
+return;
+}
+
+const transportNames = {
+bicycle:'Велокурьер',
+car:'Автокурьер',
+motorcycle:'Мотокурьер'
+};
+
+applications.forEach(application=>{
+const card = document.createElement('div');
+card.className = 'card';
+
+const heading = document.createElement('h3');
+heading.textContent = application.full_name || 'Курьер';
+
+const details = document.createElement('p');
+details.style.whiteSpace = 'pre-line';
+details.textContent =
+'Телефон: '+(application.phone || '—')+
+'\nДата рождения: '+(application.birth_date || '—')+
+'\nТранспорт: '+(transportNames[application.transport_type] || application.transport_type || '—')+
+'\nСтатус заявки: '+(application.status || '—');
+
+card.append(heading,details);
+
+const status = String(application.status || '').toLowerCase();
+
+if(status === 'pending' || status === 'new'){
+const approve = document.createElement('button');
+approve.textContent = 'Одобрить заявку';
+
+approve.addEventListener('click',async()=>{
+approve.disabled = true;
+
+const {error} = await sbClient.rpc(
+'review_courier_application',
+{
+p_application_id:application.id,
+p_status:'approved',
+p_admin_note:null
+});
+
+if(error){
+alert('Ошибка одобрения: '+error.message);
+approve.disabled = false;
+return;
+}
+
+alert('Заявка одобрена!');
+await loadCouriers();
+});
+
+card.appendChild(approve);
+}
+
+if(status === 'approved' && !application.courier_id){
+const issue = document.createElement('button');
+issue.style.marginLeft = '8px';
+issue.textContent = 'Выдать код активации';
+
+issue.addEventListener('click',async()=>{
+issue.disabled = true;
+
+const {data,error} = await sbClient.rpc(
+'issue_courier_activation_code',
+{p_application_id:application.id}
+);
+
+if(error){
+alert('Ошибка выдачи кода: '+error.message);
+issue.disabled = false;
+return;
+}
+
+const token = typeof data === 'string'
+? data
+: data?.token || data?.activation_code || data?.code || JSON.stringify(data);
+
+const result = document.createElement('p');
+result.style.cssText = 'padding:12px;background:#e9f7ef;border-radius:8px;word-break:break-all;';
+result.textContent = 'Код активации: '+token+' · Действует 24 часа';
+
+card.appendChild(result);
+issue.remove();
+});
+
+card.appendChild(issue);
+}
+
+if(application.courier_id){
+const account = accounts.find(a=>a.id === application.courier_id);
+
+if(account){
+const accountStatus = document.createElement('p');
+accountStatus.textContent = account.is_active
+? 'Аккаунт: активен'
+: 'Аккаунт: заблокирован';
+card.appendChild(accountStatus);
+
+const toggle = document.createElement('button');
+toggle.textContent = account.is_active
+? 'Заблокировать курьера'
+: 'Разблокировать курьера';
+
+toggle.addEventListener('click',async()=>{
+toggle.disabled = true;
+
+const {error} = await sbClient
+.from('courier_accounts')
+.update({is_active:!account.is_active})
+.eq('id',account.id);
+
+if(error){
+alert('Ошибка изменения статуса: '+error.message);
+toggle.disabled = false;
+return;
+}
+
+await loadCouriers();
+});
+
+card.appendChild(toggle);
+}
+}
+
+list.appendChild(card);
+});
+}
+
 const email = document.getElementById('adminEmail').value.trim();
 const password = document.getElementById('adminPassword').value;
 
@@ -204,6 +364,7 @@ loginBox.style.display = 'none';
 dashboard.style.display = 'block';
 
 await loadPartners();
+await loadCouriers();
 await loadOrders();
 
 }catch(error){
