@@ -93,7 +93,9 @@ button{padding:11px 14px;border:0;border-radius:9px;background:#2563eb;color:whi
 <input id="newName" placeholder="Название товара">
 <textarea id="newDescription" placeholder="Описание товара"></textarea>
 <input id="newPrice" type="number" min="0" step="0.01" placeholder="Цена в сомах">
-<input id="newImage" type="url" placeholder="Ссылка на фотографию (необязательно)">
+<label for="productPhoto">Фотография товара</label>
+<input id="productPhoto" type="file" accept="image/*">
+<p class="muted">Можно выбрать фотографию из галереи телефона.</p>
 <button class="green" onclick="addProduct()">Добавить товар</button>
 <p id="addMessage" class="message"></p>
 </div>
