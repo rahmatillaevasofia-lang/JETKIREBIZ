@@ -51,7 +51,7 @@ button,input{font:inherit}button{cursor:pointer;border:0}
 <body>
 <header class="top"><div class="nav">
  <div class="logo">JET<span>KIREBIZ</span></div>
- <div class="location">Доставляем в<b>Джалал-Абад ▾</b></div>
+ <div class="location">Доставляем в<b>Манасе ▾</b></div>
  <input id="search" class="search" placeholder="Найти продукты, кафе или товары…">
  <button class="navbtn" onclick="openCart()">🛒 Корзина <span id="count">0</span></button>
 </div></header>
@@ -81,7 +81,7 @@ button,input{font:inherit}button{cursor:pointer;border:0}
   <div class="partner"><span class="pemoji">🛒</span><div><b>У дома</b><small>Продуктовый магазин · от 25 мин</small></div></div>
  </section>
 </main>
-<footer class="footer">JETKIREBIZ — демонстрационный макет сервиса доставки · Джалал-Абад, Кыргызстан<br>Это тестовая версия: заказы и оплата не отправляются в реальные магазины.</footer>
+<footer class="footer">JETKIREBIZ — демонстрационный макет сервиса доставки · Манас, Кыргызстан<br>Это тестовая версия: заказы и оплата не отправляются в реальные магазины.</footer>
 <button class="cart" onclick="openCart()">🛒 Корзина · <span id="total">0</span> сом</button>
 <div class="toast" id="toast">Добавлено в корзину</div>
 <div class="modalbg" id="modalbg" onclick="if(event.target===this)closeCart()"><div class="modal"><div class="modalhead"><h2>Ваша корзина</h2><button class="close" onclick="closeCart()">✕</button></div><div id="cartitems"></div><div id="sum" style="font-weight:800;margin-top:14px"></div>
@@ -294,24 +294,7 @@ async function loadRealProducts() {
 
 loadRealProducts();
 </script>
-<!-- JETKIREBIZ: Вход администратора -->
-<div id="adminLogin" style="display:none;max-width:420px;margin:30px auto;padding:20px;background:#fff;border:1px solid #ddd;border-radius:14px;">
-  <h2>Панель администратора</h2>
-  <p>Вход для владельца JETKIREBIZ</p>
-
-  <input id="adminEmail" type="email" placeholder="Электронная почта"
-    style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
-
-  <input id="adminPassword" type="password" placeholder="Пароль"
-    style="width:100%;padding:12px;margin:8px 0;box-sizing:border-box;">
-
-  <button id="adminLoginButton"
-    style="width:100%;padding:13px;background:#222;color:white;border:0;border-radius:8px;">
-    Войти
-  </button>
-
-  <p id="adminMessage"></p>
-</div>
+  
 
 <script>
 (function () {
