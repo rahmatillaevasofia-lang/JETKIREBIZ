@@ -4,7 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JETKIREBIZ — демо доставки</title>
-<style>
+.photo {
+  width: 100%;
+  height: 180px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f7f5;
+  border-radius: 12px;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+} <style>
 :root{--green:#12a66a;--dark:#17251f;--muted:#718078;--bg:#f5f7f5;--line:#e8eee9;--white:#fff}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--dark)}
 button,input{font:inherit}button{cursor:pointer;border:0}
@@ -96,20 +111,27 @@ const data=[
 let cart={},filter='Все';
 function render(){
  const q=document.getElementById('search').value.toLowerCase();
- const items=data.filter(x=>(filter==='Все'||x.cat===filter)&&(x.name+' '+x.desc+' '+x.cat).toLowerCase().includes(q));
- document.getElementById('products').innerHTML=items.map(x=>`<article class="card"><div class="photo">${x.emoji}</div>${x.badge?`<span class="badge">${x.badge}</span>`:''}<div class="cardbody"><h3>${x.name}</h3><div class="desc">${x.desc}</div><div class="price">${x.price} сом</div><button class="add" onclick="add('${x.name}')">+</button></div></article>`).join('')||'<p>Ничего не найдено. Попробуйте другой запрос.</p>';
-}
-function setFilter(f){filter=f;document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.filter===f));render();document.getElementById('catalog').scrollIntoView({behavior:'smooth'});}
-function add(n){cart[n]=(cart[n]||0)+1;update();let t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1200)}
-function update(){let count=Object.values(cart).reduce((a,b)=>a+b,0),total=data.reduce((s,x)=>s+x.price*(cart[x.name]||0),0);document.getElementById('count').textContent=count;document.getElementById('total').textContent=total;}
-function openCart(){document.getElementById('modalbg').classList.add('show');let rows=data.filter(x=>cart[x.name]).map(x=>`<div class="cartline"><span>${x.emoji} ${x.name} × ${cart[x.name]}</span><b>${x.price*cart[x.name]} сом</b></div>`).join('');document.getElementById('cartitems').innerHTML=rows||'<p class="small">Корзина пока пустая.</p>';let total=data.reduce((s,x)=>s+x.price*(cart[x.name]||0),0);document.getElementById('sum').textContent='Итого: '+total+' сом';}
-function closeCart(){document.getElementById('modalbg').classList.remove('show')}
-async function checkout(){
-  if(!Object.keys(cart).length){
-    alert('Сначала добавьте товары в корзину.');
-    return;
-  }
+ const items=data.filter(x=>
+   (filter==='Все'||x.cat===filter)&&
+   (x.name+' '+x.desc+' '+x.cat).toLowerCase().includes(q)
+ );
 
+ document.getElementById('products').innerHTML=items.map(x=>`
+ <article class="card">
+   <div class="photo">
+     ${x.image_url
+       ? `<img src="${x.image_url}" alt="${x.name}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">`
+       : x.emoji}
+   </div>
+   ${x.badge?`<span class="badge">${x.badge}</span>`:''}
+   <div class="cardbody">
+     <h3>${x.name}</h3>
+     <div class="desc">${x.desc}</div>
+     <div class="price">${x.price} сом</div>
+     <button class="add" onclick="add('${x.name}')">+</button>
+   </div>
+ </article>`).join('')||'<p>Ничего не найдено. Попробуйте другой запрос.</p>';
+}
   const name = document.getElementById('customerName').value.trim();
   const phone = document.getElementById('customerPhone').value.trim();
   const address = document.getElementById('deliveryAddress').value.trim();
@@ -203,7 +225,7 @@ async function loadRealProducts() {
 
   const { data: products, error: productError } =
     await sbClient.from('products')
-      .select('id,partner_id,name,description,price_som,is_available')
+      .select('id,partner_id,name,description,price_som,is_available,image_url')
       .eq('is_available', true);
 
   if (productError) {
@@ -222,6 +244,7 @@ async function loadRealProducts() {
     desc: p.description || '',
     price: Number(p.price_som),
     emoji: '🛒',
+   image_url: p.image_url || '',
     cat: partnerMap.get(p.partner_id)?.category || 'Продукты'
   }));
 
