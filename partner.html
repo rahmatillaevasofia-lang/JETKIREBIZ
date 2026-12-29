@@ -194,12 +194,11 @@ async function loadPartner(){
   loadStats()
  ]);
 }
-
 async function addProduct(){
  const name=document.getElementById('newName').value.trim();
  const description=document.getElementById('newDescription').value.trim();
  const price=Number(document.getElementById('newPrice').value);
- const imageUrl=document.getElementById('newImage').value.trim();
+ const photo=document.getElementById('productPhoto').files[0];
  const message=document.getElementById('addMessage');
 
  if(!name || !document.getElementById('newPrice').value || !Number.isFinite(price) || price<=0){
@@ -207,7 +206,42 @@ async function addProduct(){
   return;
  }
 
- message.textContent='Добавляем товар...';
+ if(photo && !photo.type.startsWith('image/')){
+  message.textContent='Выбери файл изображения.';
+  return;
+ }
+
+ if(photo && photo.size>5*1024*1024){
+  message.textContent='Фотография должна быть не больше 5 МБ.';
+  return;
+ }
+
+ message.textContent='Сохраняем товар...';
+
+ let imageUrl=null;
+
+ if(photo){
+  const extension=(photo.name.split('.').pop() || 'jpg').toLowerCase();
+  const filePath=myPartner.id+'/'+crypto.randomUUID()+'.'+extension;
+
+  const {error:uploadError}=await sbClient.storage
+   .from('product-images')
+   .upload(filePath,photo,{
+    cacheControl:'3600',
+    upsert:false
+   });
+
+  if(uploadError){
+   message.textContent='Ошибка загрузки фото: '+uploadError.message;
+   return;
+  }
+
+  const {data:publicData}=sbClient.storage
+   .from('product-images')
+   .getPublicUrl(filePath);
+
+  imageUrl=publicData.publicUrl;
+ }
 
  const {error}=await sbClient
   .from('products')
@@ -216,23 +250,25 @@ async function addProduct(){
    name:name,
    description:description,
    price_som:price,
-   image_url:imageUrl || null,
+   image_url:imageUrl,
    is_available:true
   });
 
  if(error){
-  message.textContent='Ошибка: '+error.message;
+  message.textContent='Ошибка сохранения товара: '+error.message;
   return;
  }
 
  document.getElementById('newName').value='';
  document.getElementById('newDescription').value='';
  document.getElementById('newPrice').value='';
- document.getElementById('newImage').value='';
+ document.getElementById('productPhoto').value='';
 
- message.textContent='Товар успешно добавлен!';
+ message.textContent='Товар и фотография успешно добавлены!';
  await loadProducts();
 }
+ 
+
 
 async function loadProducts(){
  const list=document.getElementById('productsList');
