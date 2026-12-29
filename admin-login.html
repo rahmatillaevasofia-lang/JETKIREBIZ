@@ -1,1 +1,226 @@
 
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JETKIREBIZ — Администратор</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial,sans-serif;background:#f5f7f5;margin:0;padding:20px;color:#17251f}
+.container{max-width:650px;margin:30px auto}
+.panel{background:white;padding:22px;border-radius:16px;border:1px solid #e5eae6;margin-bottom:18px}
+input{width:100%;padding:13px;margin:8px 0;box-sizing:border-box;border:1px solid #ddd;border-radius:8px}
+button{padding:12px 16px;border:0;border-radius:8px;background:#17251f;color:white;cursor:pointer}
+button:disabled{opacity:.5}
+.card{padding:14px;margin-top:12px;border:1px solid #eee;border-radius:10px}
+h1{color:#12a66a}
+#dashboard{display:none}
+.muted{color:#718078;font-size:13px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>JETKIREBIZ</h1>
+<p>Панель администратора</p>
+
+<section class="panel" id="loginBox">
+<h2>Вход администратора</h2>
+<input id="adminEmail" type="email" placeholder="Электронная почта">
+<input id="adminPassword" type="password" placeholder="Пароль">
+<button id="loginButton">Войти</button>
+<p id="message"></p>
+</section>
+
+<section id="dashboard">
+<div class="panel">
+<h2>Управление</h2>
+<p>Доступ администратора подтверждён.</p>
+<button id="logoutButton">Выйти из панели</button>
+</div>
+
+<div class="panel">
+<h2>Магазины JETKIREBIZ</h2>
+<div id="partnersList">Загрузка...</div>
+</div>
+
+<div class="panel">
+<h2>Все заказы JETKIREBIZ</h2>
+<div id="ordersList">Загрузка...</div>
+</div>
+</section>
+</div>
+
+<script>
+const sbClient = window.supabase.createClient(
+'https://aoponpijpmqopfchfhrc.supabase.co',
+'sb_publishable_TTmNPCllpP8ZCO9UIsJSZg_sd4pl4uz'
+);
+
+const loginBox = document.getElementById('loginBox');
+const dashboard = document.getElementById('dashboard');
+const message = document.getElementById('message');
+const loginButton = document.getElementById('loginButton');
+
+async function loadPartners(){
+const list = document.getElementById('partnersList');
+list.textContent = 'Загрузка магазинов...';
+
+const {data,error} = await sbClient
+.from('partners')
+.select('id,name,category,address,phone,is_active')
+.order('created_at',{ascending:false});
+
+if(error){
+list.textContent = 'Ошибка загрузки: '+error.message;
+return;
+}
+
+list.replaceChildren();
+
+if(!data || !data.length){
+list.textContent = 'Магазинов пока нет.';
+return;
+}
+
+data.forEach(partner=>{
+const card = document.createElement('div');
+card.className = 'card';
+
+const name = document.createElement('h3');
+name.textContent = partner.name || 'Без названия';
+
+const details = document.createElement('p');
+details.textContent =
+(partner.category || '')+' · '+
+(partner.address || 'Адрес не указан');
+
+const status = document.createElement('p');
+status.textContent = partner.is_active
+? 'Статус: активен'
+: 'Статус: заблокирован';
+
+const btn = document.createElement('button');
+btn.textContent = partner.is_active
+? 'Заблокировать магазин'
+: 'Разблокировать магазин';
+
+btn.addEventListener('click',async()=>{
+btn.disabled = true;
+
+const {error:updateError} = await sbClient
+.from('partners')
+.update({is_active:!partner.is_active})
+.eq('id',partner.id);
+
+if(updateError){
+alert('Ошибка: '+updateError.message);
+btn.disabled = false;
+return;
+}
+
+await loadPartners();
+});
+
+card.append(name,details,status,btn);
+list.appendChild(card);
+});
+}
+
+async function loadOrders(){
+const list = document.getElementById('ordersList');
+list.textContent = 'Загрузка заказов...';
+
+const {data,error} = await sbClient
+.from('orders')
+.select('id,customer_name,customer_phone,delivery_address,status,total_som,created_at')
+.order('created_at',{ascending:false});
+
+if(error){
+list.textContent = 'Ошибка загрузки: '+error.message;
+return;
+}
+
+list.replaceChildren();
+
+if(!data || !data.length){
+list.textContent = 'Заказов пока нет.';
+return;
+}
+
+data.forEach(order=>{
+const card = document.createElement('div');
+card.className = 'card';
+
+const details = document.createElement('p');
+details.style.whiteSpace = 'pre-line';
+details.textContent =
+'Покупатель: '+(order.customer_name || '')+
+'\nТелефон: '+(order.customer_phone || '')+
+'\nАдрес: '+(order.delivery_address || '')+
+'\nСтатус: '+(order.status || '')+
+'\nСумма: '+(order.total_som || 0)+' сом'+
+'\nДата: '+new Date(order.created_at).toLocaleString('ru-RU');
+
+card.appendChild(details);
+list.appendChild(card);
+});
+}
+
+loginButton.addEventListener('click',async()=>{
+const email = document.getElementById('adminEmail').value.trim();
+const password = document.getElementById('adminPassword').value;
+
+if(!email || !password){
+message.textContent = 'Введите почту и пароль.';
+return;
+}
+
+loginButton.disabled = true;
+message.textContent = 'Проверяем доступ...';
+
+try{
+const {data,error} = await sbClient.auth.signInWithPassword({
+email,password
+});
+
+if(error) throw error;
+
+const {data:profile,error:profileError} = await sbClient
+.from('profiles')
+.select('role')
+.eq('id',data.user.id)
+.single();
+
+if(profileError) throw profileError;
+
+if(!profile || String(profile.role).trim().toLowerCase() !== 'admin'){
+await sbClient.auth.signOut();
+throw new Error('Доступ запрещён. Нет роли администратора.');
+}
+
+loginBox.style.display = 'none';
+dashboard.style.display = 'block';
+
+await loadPartners();
+await loadOrders();
+
+}catch(error){
+message.textContent = error.message || 'Ошибка входа.';
+}finally{
+loginButton.disabled = false;
+}
+});
+
+document.getElementById('logoutButton').addEventListener('click',async()=>{
+await sbClient.auth.signOut();
+dashboard.style.display = 'none';
+loginBox.style.display = 'block';
+document.getElementById('adminPassword').value = '';
+message.textContent = 'Вы вышли из панели.';
+});
+</script>
+</body>
+</html>
+
