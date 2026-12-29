@@ -53,7 +53,7 @@ button,input{font:inherit}button{cursor:pointer;border:0}
  <div class="logo">JET<span>KIREBIZ</span></div>
  <div class="location">Доставляем в<b>Джалал-Абад ▾</b></div>
  <input id="search" class="search" placeholder="Найти продукты, кафе или товары…">
- <button class="navbtn" onclick="">🛒 Корзина <span id="count">0</span></button>
+ <button class="navbtn" onclick="openCart()">🛒 Корзина <span id="count">0</span></button>
 </div></header>
 <main class="wrap">
  <section class="hero"><div><h1>Всё нужное —<br>у твоей двери</h1><p>Продукты, любимая еда и покупки в одном приложении.</p><button onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Начать покупки →</button></div><div class="hero-art">🛍️</div></section>
@@ -131,7 +131,46 @@ function render(){
      <button class="add" onclick="add('${x.name}')">+</button>
    </div>
  </article>`).join('')||'<p>Ничего не найдено. Попробуйте другой запрос.</p>';
+}function setFilter(f) {
+  filter = f;
+  document.querySelectorAll('.filter').forEach(b => {
+    b.classList.toggle('active', b.dataset.filter === f);
+  });
+  render();
+  document.getElementById('catalog').scrollIntoView({behavior:'smooth'});
 }
+
+function add(n) {
+  cart[n] = (cart[n] || 0) + 1;
+  update();
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1200);
+}
+
+function update() {
+  const count = Object.values(cart).reduce((a,b) => a+b, 0);
+  const total = data.reduce((s,x) => s + x.price*(cart[x.name] || 0), 0);
+  document.getElementById('count').textContent = count;
+  document.getElementById('total').textContent = total;
+}
+
+function openCart() {
+  document.getElementById('modalbg').classList.add('show');
+  const rows = data.filter(x => cart[x.name]).map(x =>
+    `<div class="cartline"><span>${x.emoji} ${x.name} × ${cart[x.name]}</span><b>${x.price*cart[x.name]} сом</b></div>`
+  ).join('');
+  document.getElementById('cartitems').innerHTML =
+    rows || '<p class="small">Корзина пока пустая.</p>';
+  const total = data.reduce((s,x) => s+x.price*(cart[x.name] || 0), 0);
+  document.getElementById('sum').textContent = 'Итого: ' + total + ' сом';
+}
+
+function closeCart() {
+  document.getElementById('modalbg').classList.remove('show');
+}
+
+async function checkout() {
   const name = document.getElementById('customerName').value.trim();
   const phone = document.getElementById('customerPhone').value.trim();
   const address = document.getElementById('deliveryAddress').value.trim();
@@ -225,7 +264,7 @@ async function loadRealProducts() {
 
   const { data: products, error: productError } =
     await sbClient.from('products')
-      .select('id,partner_id,name,description,price_som,is_available,image_url')
+      .select('id,partner_id,name,description,price_som,is_available')
       .eq('is_available', true);
 
   if (productError) {
@@ -244,7 +283,7 @@ async function loadRealProducts() {
     desc: p.description || '',
     price: Number(p.price_som),
     emoji: '🛒',
-   image_url: p.image_url || '',
+   
     cat: partnerMap.get(p.partner_id)?.category || 'Продукты'
   }));
 
