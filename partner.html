@@ -6,16 +6,27 @@
 <title>JETKIREBIZ — Кабинет партнёра</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{margin:0;padding:18px;background:#f3f5f9;font-family:Arial,sans-serif;color:#172554}
-.container{max-width:600px;margin:25px auto}
-.card{background:white;padding:20px;border-radius:16px;margin-bottom:16px}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#f3f5f9;font-family:Arial,sans-serif;color:#172554}
+.container{max-width:650px;margin:20px auto}
+.card{background:white;padding:18px;border-radius:16px;margin-bottom:16px}
 h1{font-size:24px}
-input{box-sizing:border-box;width:100%;padding:13px;margin:8px 0;border:1px solid #cbd5e1;border-radius:9px}
-button{padding:12px 16px;border:0;border-radius:9px;background:#2563eb;color:white;font-weight:bold;margin:5px 0;cursor:pointer}
+h2{font-size:20px}
+input,textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #cbd5e1;border-radius:9px;font:inherit}
+textarea{min-height:65px;resize:vertical}
+button{padding:11px 14px;border:0;border-radius:9px;background:#2563eb;color:white;font-weight:bold;margin:5px 3px 5px 0;cursor:pointer}
 .secondary{background:#64748b}
-.item{padding:12px 0;border-bottom:1px solid #e2e8f0}
-.muted{color:#64748b;font-size:14px}
+.green{background:#059669}
+.orange{background:#d97706}
+.item{padding:13px 0;border-bottom:1px solid #e2e8f0}
+.muted{color:#64748b;font-size:13px}
+.stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:13px}
+.stat strong{display:block;font-size:21px;margin-top:6px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.product-title{font-weight:bold;font-size:16px}
+.product-actions{margin-top:8px}
 #cabinet{display:none}
+.message{font-size:13px;color:#64748b}
 </style>
 </head>
 <body>
@@ -35,10 +46,56 @@ button{padding:12px 16px;border:0;border-radius:9px;background:#2563eb;color:whi
 </div>
 
 <div id="cabinet">
+
 <div class="card">
 <h2 id="shopName">Мой магазин</h2>
 <p id="shopInfo" class="muted"></p>
 <button class="secondary" onclick="logout()">Выйти</button>
+</div>
+
+<div class="card">
+<h3>Статистика продаж</h3>
+<div class="stats">
+ <div class="stat">
+  <span class="muted">Выручка сегодня</span>
+  <strong id="todayRevenue">0 сом</strong>
+ </div>
+ <div class="stat">
+  <span class="muted">Выручка за месяц</span>
+  <strong id="monthRevenue">0 сом</strong>
+ </div>
+ <div class="stat">
+  <span class="muted">Всего выручка</span>
+  <strong id="allRevenue">0 сом</strong>
+ </div>
+ <div class="stat">
+  <span class="muted">Выполнено заказов</span>
+  <strong id="completedOrders">0</strong>
+ </div>
+ <div class="stat">
+  <span class="muted">Средний чек</span>
+  <strong id="averageCheck">0 сом</strong>
+ </div>
+ <div class="stat">
+  <span class="muted">Заказов сегодня</span>
+  <strong id="todayOrders">0</strong>
+ </div>
+</div>
+<p class="muted">В расчёт входят только выполненные заказы. Доставка не включена.</p>
+<button class="secondary" onclick="loadStats()">Обновить статистику</button>
+
+<h4>Популярные товары</h4>
+<div id="topProducts" class="muted">Загрузка...</div>
+</div>
+
+<div class="card">
+<h3>Добавить товар</h3>
+<input id="newName" placeholder="Название товара">
+<textarea id="newDescription" placeholder="Описание товара"></textarea>
+<input id="newPrice" type="number" min="0" step="0.01" placeholder="Цена в сомах">
+<input id="newImage" type="url" placeholder="Ссылка на фотографию (необязательно)">
+<button class="green" onclick="addProduct()">Добавить товар</button>
+<p id="addMessage" class="message"></p>
 </div>
 
 <div class="card">
@@ -50,28 +107,37 @@ button{padding:12px 16px;border:0;border-radius:9px;background:#2563eb;color:whi
 <h3>Мои заказы</h3>
 <div id="ordersList">Загрузка...</div>
 </div>
-</div>
 
+</div>
 </div>
 
 <script>
 const SUPABASE_URL = 'https://aoponpijpmqopfchfhrc.supabase.co';
+
+// Оставь здесь свой существующий публичный ключ из прежнего файла.
 const SUPABASE_KEY = 'sb_publishable_TTmNPCllpP8ZCO9UIsJSZg_sd4pl4uz';
+
 const sbClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let myPartner = null;
 
+function money(value){
+ return Number(value || 0).toLocaleString('ru-RU',{
+  maximumFractionDigits:2
+ })+' сом';
+}
+
 async function loginPartner(){
- const email = document.getElementById('email').value.trim();
- const password = document.getElementById('password').value;
- const message = document.getElementById('loginMessage');
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+ const message=document.getElementById('loginMessage');
 
- message.textContent = 'Входим...';
+ message.textContent='Входим...';
 
- const {data,error} = await sbClient.auth.signInWithPassword({email,password});
+ const {data,error}=await sbClient.auth.signInWithPassword({email,password});
 
  if(error){
-  message.textContent = 'Ошибка входа: ' + error.message;
+  message.textContent='Ошибка входа: '+error.message;
   return;
  }
 
@@ -79,46 +145,91 @@ async function loginPartner(){
 }
 
 async function loadPartner(){
- const {data:{user}} = await sbClient.auth.getUser();
+ const {data:{user}}=await sbClient.auth.getUser();
 
  if(!user){
-  document.getElementById('loginMessage').textContent = 'Войдите в аккаунт.';
+  document.getElementById('loginMessage').textContent='Войдите в аккаунт.';
   return;
  }
 
- const {data:profile,error:profileError} = await sbClient
+ const {data:profile,error:profileError}=await sbClient
   .from('profiles')
   .select('role')
   .eq('id',user.id)
   .single();
 
- if(profileError || profile.role !== 'partner'){
-  document.getElementById('loginMessage').textContent = 'У этого аккаунта нет роли партнёра.';
+ if(profileError || !profile || profile.role!=='partner'){
+  document.getElementById('loginMessage').textContent=
+   'У этого аккаунта нет роли партнёра.';
   await sbClient.auth.signOut();
   return;
  }
 
- const {data:partner,error} = await sbClient
+ const {data:partner,error}=await sbClient
   .from('partners')
   .select('id,name,category,address,is_active')
   .eq('owner_id',user.id)
   .maybeSingle();
 
  if(error || !partner){
-  document.getElementById('loginMessage').textContent = 'Магазин не найден или нет доступа.';
+  document.getElementById('loginMessage').textContent=
+   'Магазин не найден или нет доступа.';
   return;
  }
 
- myPartner = partner;
+ myPartner=partner;
 
  document.getElementById('login').style.display='none';
  document.getElementById('cabinet').style.display='block';
  document.getElementById('shopName').textContent=partner.name;
  document.getElementById('shopInfo').textContent=
-  (partner.category || '') + ' · ' + (partner.address || '') +
-  (partner.is_active ? ' · Активен' : ' · Отключён');
+  (partner.category || '')+' · '+(partner.address || '')+
+  (partner.is_active?' · Активен':' · Отключён');
 
- await Promise.all([loadProducts(),loadOrders()]);
+ await Promise.all([
+  loadProducts(),
+  loadOrders(),
+  loadStats()
+ ]);
+}
+
+async function addProduct(){
+ const name=document.getElementById('newName').value.trim();
+ const description=document.getElementById('newDescription').value.trim();
+ const price=Number(document.getElementById('newPrice').value);
+ const imageUrl=document.getElementById('newImage').value.trim();
+ const message=document.getElementById('addMessage');
+
+ if(!name || !document.getElementById('newPrice').value || !Number.isFinite(price) || price<=0){
+  message.textContent='Укажи название и правильную цену товара.';
+  return;
+ }
+
+ message.textContent='Добавляем товар...';
+
+ const {error}=await sbClient
+  .from('products')
+  .insert({
+   partner_id:myPartner.id,
+   name:name,
+   description:description,
+   price_som:price,
+   image_url:imageUrl || null,
+   is_available:true
+  });
+
+ if(error){
+  message.textContent='Ошибка: '+error.message;
+  return;
+ }
+
+ document.getElementById('newName').value='';
+ document.getElementById('newDescription').value='';
+ document.getElementById('newPrice').value='';
+ document.getElementById('newImage').value='';
+
+ message.textContent='Товар успешно добавлен!';
+ await loadProducts();
 }
 
 async function loadProducts(){
@@ -129,7 +240,7 @@ async function loadProducts(){
   .from('products')
   .select('*')
   .eq('partner_id',myPartner.id)
-  .order('id',{ascending:false});
+  .order('created_at',{ascending:false});
 
  if(error){
   list.textContent='Ошибка загрузки: '+error.message;
@@ -142,13 +253,101 @@ async function loadProducts(){
  }
 
  list.innerHTML='';
+
  data.forEach(p=>{
   const item=document.createElement('div');
   item.className='item';
-  item.textContent=(p.name || 'Товар')+' · '+(p.price ?? '—')+' сом'+
-   (p.is_available ? ' · Доступен' : ' · Недоступен');
+
+  const title=document.createElement('div');
+  title.className='product-title';
+  title.textContent=p.name || 'Товар';
+
+  const description=document.createElement('p');
+  description.className='muted';
+  description.textContent=p.description || '';
+
+  const price=document.createElement('input');
+  price.type='number';
+  price.min='0';
+  price.step='0.01';
+  price.value=p.price_som ?? '';
+  price.placeholder='Цена в сомах';
+
+  const desc=document.createElement('textarea');
+  desc.value=p.description || '';
+  desc.placeholder='Описание товара';
+
+  const status=document.createElement('p');
+  status.className='muted';
+  status.textContent=p.is_available?'В наличии':'Нет в наличии';
+
+  const actions=document.createElement('div');
+  actions.className='product-actions';
+
+  const save=document.createElement('button');
+  save.textContent='Сохранить изменения';
+  save.onclick=()=>saveProduct(p.id,price.value,desc.value);
+
+  const toggle=document.createElement('button');
+  toggle.className=p.is_available?'orange':'green';
+  toggle.textContent=p.is_available?'Скрыть товар':'Вернуть в каталог';
+  toggle.onclick=()=>toggleProduct(p.id,!p.is_available);
+
+  actions.append(save,toggle);
+  item.append(title,description,price,desc,status,actions);
+
+  if(p.image_url){
+   const link=document.createElement('a');
+   link.href=p.image_url;
+   link.target='_blank';
+   link.rel='noopener';
+   link.textContent='Открыть фотографию';
+   item.appendChild(link);
+  }
+
   list.appendChild(item);
  });
+}
+
+async function saveProduct(id,priceValue,description){
+ const price=Number(priceValue);
+
+ if(!Number.isFinite(price) || price<=0){
+  alert('Укажи правильную цену.');
+  return;
+ }
+
+ const {error}=await sbClient
+  .from('products')
+  .update({
+   price_som:price,
+   description:description
+  })
+  .eq('id',id)
+  .eq('partner_id',myPartner.id);
+
+ if(error){
+  alert('Не удалось сохранить: '+error.message);
+  return;
+ }
+
+ alert('Изменения сохранены!');
+ await loadProducts();
+}
+
+async function toggleProduct(id,available){
+ const {error}=await sbClient
+  .from('products')
+  .update({is_available:available})
+  .eq('id',id)
+  .eq('partner_id',myPartner.id);
+
+ if(error){
+  alert('Ошибка изменения наличия: '+error.message);
+  return;
+ }
+
+ await loadProducts();
 }
 
 async function loadOrders(){
@@ -157,7 +356,7 @@ async function loadOrders(){
 
  const {data,error}=await sbClient
   .from('orders')
-  .select('*')
+  .select('id,status,total_som,created_at')
   .eq('partner_id',myPartner.id)
   .order('created_at',{ascending:false});
 
@@ -172,12 +371,105 @@ async function loadOrders(){
  }
 
  list.innerHTML='';
+
  data.forEach(o=>{
   const item=document.createElement('div');
   item.className='item';
-  item.textContent='Заказ № '+o.id+' · Статус: '+o.status+
-   ' · Сумма: '+(o.total ?? '—')+' сом';
+
+  const date=o.created_at
+   ?new Date(o.created_at).toLocaleString('ru-RU')
+   :'';
+
+  item.textContent=
+   'Заказ № '+o.id+
+   ' · Статус: '+o.status+
+   ' · Сумма: '+money(o.total_som)+
+   ' · '+date;
+
   list.appendChild(item);
+ });
+}
+
+async function loadStats(){
+ const todayRevenue=document.getElementById('todayRevenue');
+ todayRevenue.textContent='Загрузка...';
+
+ const {data:orders,error}=await sbClient
+  .from('orders')
+  .select('id,status,subtotal_som,created_at')
+  .eq('partner_id',myPartner.id);
+
+ if(error){
+  todayRevenue.textContent='Ошибка';
+  document.getElementById('topProducts').textContent=error.message;
+  return;
+ }
+
+ const completed=(orders || []).filter(o=>o.status==='delivered');
+
+ const now=new Date();
+ const startToday=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const startMonth=new Date(now.getFullYear(),now.getMonth(),1);
+
+ const today=completed.filter(o=>new Date(o.created_at)>=startToday);
+ const month=completed.filter(o=>new Date(o.created_at)>=startMonth);
+
+ const sum=arr=>arr.reduce((total,o)=>total+Number(o.subtotal_som || 0),0);
+
+ const allSum=sum(completed);
+ const todaySum=sum(today);
+ const monthSum=sum(month);
+
+ document.getElementById('todayRevenue').textContent=money(todaySum);
+ document.getElementById('monthRevenue').textContent=money(monthSum);
+ document.getElementById('allRevenue').textContent=money(allSum);
+ document.getElementById('completedOrders').textContent=completed.length;
+ document.getElementById('averageCheck').textContent=
+  money(completed.length?allSum/completed.length:0);
+ document.getElementById('todayOrders').textContent=today.length;
+
+ const top=document.getElementById('topProducts');
+
+ if(!completed.length){
+  top.textContent='Пока нет выполненных заказов.';
+  return;
+ }
+
+ const ids=completed.map(o=>o.id);
+
+ const {data:items,error:itemError}=await sbClient
+  .from('order_items')
+  .select('order_id,product_name,quantity,price_som')
+  .in('order_id',ids);
+
+ if(itemError){
+  top.textContent='Не удалось загрузить популярные товары: '+itemError.message;
+  return;
+ }
+
+ const stats={};
+
+ (items || []).forEach(item=>{
+  const name=item.product_name || 'Товар';
+  stats[name]=(stats[name] || 0)+Number(item.quantity || 0);
+ });
+
+ const popular=Object.entries(stats)
+  .sort((a,b)=>b[1]-a[1])
+  .slice(0,5);
+
+ top.innerHTML='';
+
+ if(!popular.length){
+  top.textContent='Нет данных о проданных товарах.';
+  return;
+ }
+
+ popular.forEach(([name,quantity],index)=>{
+  const row=document.createElement('div');
+  row.className='item';
+  row.textContent=(index+1)+'. '+name+' — '+quantity+' шт.';
+  top.appendChild(row);
  });
 }
 
