@@ -372,6 +372,7 @@ async function loadCourierApplications() {
   
 
 
+
 async function loadCouriers() {
   const list = document.getElementById('couriersList');
   list.textContent = 'Загрузка курьеров...';
@@ -393,17 +394,54 @@ async function loadCouriers() {
     return;
   }
 
+  const courierIds = data.map(courier => courier.id);
+
+  const { data: applications, error: applicationsError } = await sbClient
+    .from('courier_applications')
+    .select('courier_id,full_name,birth_date,phone,transport_type')
+    .in('courier_id', courierIds);
+
+  if (applicationsError) {
+    list.textContent = 'Ошибка загрузки данных заявок: ' + applicationsError.message;
+    return;
+  }
+
+  const applicationByCourier = new Map();
+
+  (applications || []).forEach(application => {
+    applicationByCourier.set(application.courier_id, application);
+  });
+
+  const transportNames = {
+    bicycle: 'Велокурьер',
+    car: 'Автокурьер',
+    motorcycle: 'Мотокурьер'
+  };
+
   data.forEach(courier => {
     const card = document.createElement('div');
     card.className = 'item';
 
+    const application = applicationByCourier.get(courier.id);
+
     const info = document.createElement('p');
+
     info.textContent =
-      'ID курьера: ' + courier.id +
+      'ФИО: ' + (application?.full_name || 'Не указано') +
+      '\nДата рождения: ' + (application?.birth_date || 'Не указана') +
+      '\nТелефон: ' + (application?.phone || 'Не указан') +
+      '\nТранспорт: ' + (
+        transportNames[application?.transport_type] ||
+        application?.transport_type ||
+        'Не указан'
+      ) +
+      '\nID курьера: ' + courier.id +
       '\nСтатус: ' + (courier.is_active ? 'Активен' : 'Заблокирован');
+
     info.style.whiteSpace = 'pre-line';
 
     const button = document.createElement('button');
+
     button.textContent = courier.is_active
       ? 'Заблокировать курьера'
       : 'Активировать курьера';
@@ -424,7 +462,6 @@ async function loadCouriers() {
 
       alert('Статус курьера изменён.');
       await loadCouriers();
-      
     });
 
     card.append(info, button);
