@@ -126,7 +126,11 @@ function render(){
    ${x.badge?`<span class="badge">${x.badge}</span>`:''}
    <div class="cardbody">
      <h3>${x.name}</h3>
-     <div class="desc">${x.desc}</div>
+<div class="desc">${x.desc}</div>
+<div style="font-size:12px;color:#12a66a;margin-top:6px;font-weight:600">
+  ${x.partner_name || 'Магазин JETKIREBIZ'}
+</div>
+     
      <div class="price">${x.price} сом</div>
      <button class="add" onclick="add('${x.name}')">+</button>
    </div>
@@ -297,6 +301,7 @@ async function loadRealProducts() {
   const realItems = products.map(p => ({
     id: p.id,
     partner_id: p.partner_id,
+    partner_name: partnerMap.get(p.partner_id)?.name || 'Магазин JETKIREBIZ',
     name: p.name,
     desc: p.description || '',
     price: Number(p.price_som),
