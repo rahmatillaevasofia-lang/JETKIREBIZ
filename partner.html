@@ -714,10 +714,7 @@ async function removeStock(){
   await loadProducts();
 }
 
-async function logout(){
- await sbClient.auth.signOut();
- location.reload();
-}
+
 
 
 async function loadInventoryHistory(){
@@ -795,9 +792,11 @@ async function loadInventoryHistory(){
   });
 }
 
+ async function logout(){
  await sbClient.auth.signOut();
  location.reload();
 }
+
 
 sbClient.auth.getSession().then(({data})=>{
  if(data.session) loadPartner();
