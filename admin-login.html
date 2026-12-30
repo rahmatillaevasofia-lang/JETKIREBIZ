@@ -173,13 +173,14 @@ list.appendChild(card);
 }
 
 loginButton.addEventListener('click',async()=>{
+
 async function loadCouriers(){
 const list = document.getElementById('couriersList');
 list.textContent = 'Загрузка курьеров...';
 
 const {data:applications,error} = await sbClient
 .from('courier_applications')
-.select('id,courier_id,full_name,birth_date,phone,transport_type,status,created_at,id_document_front,id_document_back,selfie_path,driver_license_path,vehicle_document_path');
+.select('id,courier_id,full_name,birth_date,phone,transport_type,status,created_at,id_document_front,id_document_back,selfie_path,driver_license_path,vehicle_document_path')
 .order('created_at',{ascending:false});
 
 if(error){
@@ -226,6 +227,72 @@ details.textContent =
 
 card.append(heading,details);
 
+// Просмотр документов из приватного хранилища
+const documents = [
+['id_document_front','Паспорт — лицевая сторона'],
+['id_document_back','Паспорт — обратная сторона'],
+['selfie_path','Селфи'],
+['driver_license_path','Водительские права'],
+['vehicle_document_path','Документ на транспорт']
+];
+
+const docsTitle = document.createElement('h4');
+docsTitle.textContent = 'Документы курьера';
+card.appendChild(docsTitle);
+
+documents.forEach(([field,label])=>{
+const path = application[field];
+
+const docRow = document.createElement('div');
+docRow.style.margin = '8px 0';
+
+if(!path){
+docRow.textContent = label+': не загружено';
+card.appendChild(docRow);
+return;
+}
+
+const docButton = document.createElement('button');
+docButton.textContent = 'Получить ссылку: '+label;
+
+docButton.addEventListener('click',async()=>{
+docButton.disabled = true;
+docButton.textContent = 'Создаём ссылку...';
+
+try{
+const objectPath = String(path)
+.replace(/^courier-documents\//,'')
+.replace(/^\/+/,'');
+
+const {data,error} = await sbClient.storage
+.from('courier-documents')
+.createSignedUrl(objectPath,300);
+
+if(error) throw error;
+
+const link = document.createElement('a');
+link.href = data.signedUrl;
+link.target = '_blank';
+link.rel = 'noopener noreferrer';
+link.textContent = 'Открыть: '+label;
+link.style.display = 'block';
+link.style.marginTop = '6px';
+
+docRow.appendChild(link);
+docButton.textContent = 'Обновить ссылку: '+label;
+
+}catch(error){
+alert('Не удалось открыть документ: '+error.message);
+docButton.disabled = false;
+docButton.textContent = 'Повторить: '+label;
+}
+});
+
+docRow.appendChild(docButton);
+card.appendChild(docRow);
+});
+
+// Одобрение заявки
 const status = String(application.status || '').toLowerCase();
 
 if(status === 'pending' || status === 'new'){
@@ -256,6 +323,7 @@ await loadCouriers();
 card.appendChild(approve);
 }
 
+// Выдача кода активации
 if(status === 'approved' && !application.courier_id){
 const issue = document.createElement('button');
 issue.style.marginLeft = '8px';
@@ -290,6 +358,7 @@ issue.remove();
 card.appendChild(issue);
 }
 
+// Блокировка и разблокировка курьера
 if(application.courier_id){
 const account = accounts.find(a=>a.id === application.courier_id);
 
@@ -329,6 +398,7 @@ card.appendChild(toggle);
 list.appendChild(card);
 });
 }
+
 
 const email = document.getElementById('adminEmail').value.trim();
 const password = document.getElementById('adminPassword').value;
