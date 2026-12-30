@@ -104,6 +104,81 @@ button{padding:11px 14px;border:0;border-radius:9px;background:#2563eb;color:whi
 <h3>Мои товары</h3>
 <div id="productsList">Загрузка...</div>
 </div>
+ <div class="card">
+  <h3>📦 Склад и остатки</h3>
+  <p class="muted">Контроль количества товаров на складе.</p>
+
+  <div id="inventoryList">
+    Загрузка остатков...
+  </div>
+
+  <button class="secondary" onclick="loadProducts()">
+    Обновить остатки
+  </button>
+</div>
+
+<div class="card">
+  <h3>📥 Приход товара</h3>
+
+  <select id="receiptProduct">
+    <option value="">Выбери товар</option>
+  </select>
+
+  <input
+    id="receiptQuantity"
+    type="number"
+    min="1"
+    step="1"
+    placeholder="Количество поступившего товара"
+  >
+
+  <input
+    id="receiptNote"
+    placeholder="Комментарий (например, закупка)"
+  >
+
+  <button class="green" onclick="receiveStock()">
+    Принять товар на склад
+  </button>
+</div>
+
+<div class="card">
+  <h3>📤 Списание товара</h3>
+
+  <select id="removeProduct">
+    <option value="">Выбери товар</option>
+  </select>
+
+  <input
+    id="removeQuantity"
+    type="number"
+    min="1"
+    step="1"
+    placeholder="Количество"
+  >
+
+  <select id="removeType">
+    <option value="damage">Порча товара</option>
+    <option value="loss">Потеря товара</option>
+    <option value="adjustment">Другое списание</option>
+  </select>
+
+  <input
+    id="removeNote"
+    placeholder="Причина списания"
+  >
+
+  <button class="orange" onclick="removeStock()">
+    Списать товар
+  </button>
+</div>
+
+<div class="card">
+  <h3>📋 История склада</h3>
+  <div id="inventoryHistory">
+    История пока не загружена.
+  </div>
+</div>
 
 <div class="card">
 <h3>Мои заказы</h3>
@@ -283,7 +358,9 @@ async function loadProducts(){
  if(error){
   list.textContent='Ошибка загрузки: '+error.message;
   return;
- }
+ }renderInventory(data || []);
+fillInventorySelects(data || []);
+await loadInventoryHistory();
 
  if(!data || data.length===0){
   list.textContent='Пока нет товаров.';
@@ -512,6 +589,209 @@ async function loadStats(){
 }
 
 async function logout(){
+function fillInventorySelects(products){
+  const ids=['receiptProduct','removeProduct'];
+
+  ids.forEach(id=>{
+    const select=document.getElementById(id);
+    select.innerHTML='<option value="">Выбери товар</option>';
+
+    products.forEach(p=>{
+      const option=document.createElement('option');
+      option.value=p.id;
+      option.textContent=p.name;
+      select.appendChild(option);
+    });
+  });
+}
+
+function renderInventory(products){
+  const box=document.getElementById('inventoryList');
+  box.innerHTML='';
+
+  if(!products.length){
+    box.textContent='Товаров пока нет.';
+    return;
+  }
+
+  products.forEach(p=>{
+    const stock=Number(p.stock_quantity || 0);
+    const reserved=Number(p.reserved_quantity || 0);
+    const available=stock-reserved;
+    const threshold=Number(p.low_stock_threshold || 0);
+
+    const item=document.createElement('div');
+    item.className='item';
+
+    const title=document.createElement('strong');
+    title.textContent=p.name;
+
+    const details=document.createElement('p');
+    details.className='muted';
+    details.textContent=
+      'На складе: '+stock+
+      ' шт. · В резерве: '+reserved+
+      ' шт. · Свободно: '+available+' шт.';
+
+    const warning=document.createElement('p');
+    warning.className='muted';
+
+    if(available<=0){
+      warning.textContent='⛔ Нет свободного товара';
+      warning.style.color='#dc2626';
+    }else if(available<=threshold){
+      warning.textContent='⚠️ Остаток заканчивается';
+      warning.style.color='#d97706';
+    }else{
+      warning.textContent='✓ Остаток достаточный';
+      warning.style.color='#059669';
+    }
+
+    item.append(title,details,warning);
+    box.appendChild(item);
+  });
+}
+
+async function receiveStock(){
+  const productId=document.getElementById('receiptProduct').value;
+  const quantity=Number(document.getElementById('receiptQuantity').value);
+  const note=document.getElementById('receiptNote').value.trim();
+
+  if(!productId || !Number.isInteger(quantity) || quantity<=0){
+    alert('Выбери товар и укажи правильное количество.');
+    return;
+  }
+
+  const {data,error}=await sbClient.rpc('receive_inventory',{
+    p_product_id:productId,
+    p_quantity:quantity,
+    p_note:note || null
+  });
+
+  if(error){
+    alert('Ошибка прихода: '+error.message);
+    return;
+  }
+
+  alert('Товар принят на склад! Новый остаток: '+data.quantity_after);
+
+  document.getElementById('receiptQuantity').value='';
+  document.getElementById('receiptNote').value='';
+
+  await loadProducts();
+}
+
+async function removeStock(){
+  const productId=document.getElementById('removeProduct').value;
+  const quantity=Number(document.getElementById('removeQuantity').value);
+  const type=document.getElementById('removeType').value;
+  const note=document.getElementById('removeNote').value.trim();
+
+  if(!productId || !Number.isInteger(quantity) || quantity<=0){
+    alert('Выбери товар и укажи правильное количество.');
+    return;
+  }
+
+  if(!note){
+    alert('Укажи причину списания.');
+    return;
+  }
+
+  const {data,error}=await sbClient.rpc('remove_inventory',{
+    p_product_id:productId,
+    p_quantity:quantity,
+    p_movement_type:type,
+    p_note:note
+  });
+
+  if(error){
+    alert('Ошибка списания: '+error.message);
+    return;
+  }
+
+  alert('Списание выполнено! Новый остаток: '+data.quantity_after);
+
+  document.getElementById('removeQuantity').value='';
+  document.getElementById('removeNote').value='';
+
+  await loadProducts();
+}
+
+async function loadInventoryHistory(){
+  const box=document.getElementById('inventoryHistory');
+  box.textContent='Загрузка истории...';
+
+  const {data,error}=await sbClient
+    .from('inventory_movements')
+    .select('id,product_id,movement_type,quantity,quantity_before,quantity_after,note,created_at')
+    .eq('partner_id',myPartner.id)
+    .order('created_at',{ascending:false})
+    .limit(50);
+
+  if(error){
+    box.textContent='Ошибка истории: '+error.message;
+    return;
+  }
+
+  if(!data || !data.length){
+    box.textContent='Складских операций пока нет.';
+    return;
+  }
+
+  const names={};
+  const {data:products}=await sbClient
+    .from('products')
+    .select('id,name')
+    .eq('partner_id',myPartner.id);
+
+  (products || []).forEach(p=>{
+    names[p.id]=p.name;
+  });
+
+  const labels={
+    receipt:'Приход',
+    reservation:'Резерв',
+    release:'Освобождение резерва',
+    sale:'Продажа',
+    return:'Возврат',
+    damage:'Порча',
+    loss:'Потеря',
+    adjustment:'Списание',
+    inventory_count:'Инвентаризация'
+  };
+
+  box.innerHTML='';
+
+  data.forEach(m=>{
+    const item=document.createElement('div');
+    item.className='item';
+
+    const title=document.createElement('strong');
+    title.textContent=labels[m.movement_type] || m.movement_type;
+
+    const product=document.createElement('p');
+    product.className='muted';
+    product.textContent=names[m.product_id] || 'Товар';
+
+    const details=document.createElement('p');
+    details.textContent=
+      'Количество: '+m.quantity+
+      ' · Остаток: '+m.quantity_before+
+      ' → '+m.quantity_after;
+
+    const date=document.createElement('p');
+    date.className='muted';
+    date.textContent=new Date(m.created_at).toLocaleString('ru-RU');
+
+    const note=document.createElement('p');
+    note.className='muted';
+    note.textContent=m.note || '';
+
+    item.append(title,product,details,date,note);
+    box.appendChild(item);
+  });
+}
+
  await sbClient.auth.signOut();
  location.reload();
 }
