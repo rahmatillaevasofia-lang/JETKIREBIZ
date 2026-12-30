@@ -81,7 +81,7 @@ button,input{font:inherit}button{cursor:pointer;border:0}
   <div class="partner"><span class="pemoji">🛒</span><div><b>У дома</b><small>Продуктовый магазин · от 25 мин</small></div></div>
  </section>
 </main>
-<footer class="footer">JETKIREBIZ — демонстрационный макет сервиса доставки · Манас, Кыргызстан<br>Это тестовая версия: заказы и оплата не отправляются в реальные магазины.</footer>
+<footer class="footer">JETKIREBIZ — демонстрационный макет сервиса доставки · Манас, Кыргызстан<br>Заказы оформляются через JETKIREBIZ. Оплата наличными при получении.</footer>
 <button class="cart" onclick="openCart()">🛒 Корзина · <span id="total">0</span> сом</button>
 <div class="toast" id="toast">Добавлено в корзину</div>
 <div class="modalbg" id="modalbg" onclick="if(event.target===this)closeCart()"><div class="modal"><div class="modalhead"><h2>Ваша корзина</h2><button class="close" onclick="closeCart()">✕</button></div><div id="cartitems"></div><div id="sum" style="font-weight:800;margin-top:14px"></div>
@@ -170,27 +170,33 @@ function closeCart() {
   document.getElementById('modalbg').classList.remove('show');
 }
 
+
 async function checkout() {
   const name = document.getElementById('customerName').value.trim();
   const phone = document.getElementById('customerPhone').value.trim();
   const address = document.getElementById('deliveryAddress').value.trim();
   const comment = document.getElementById('customerComment').value.trim();
 
-  if(!name || !phone || !address){
+  if (!name || !phone || !address) {
     alert('Заполните имя, телефон и адрес доставки.');
     return;
   }
 
   const selected = data.filter(x => cart[x.name]);
 
+  if (selected.length === 0) {
+    alert('Добавьте товары в корзину.');
+    return;
+  }
+
   const partnerIds = [...new Set(selected.map(x => x.partner_id))];
 
-  if(selected.some(x => !x.id || !x.partner_id)){
+  if (selected.some(x => !x.id || !x.partner_id)) {
     alert('Некоторые товары ещё не загружены. Обновите страницу.');
     return;
   }
 
-  if(partnerIds.length !== 1){
+  if (partnerIds.length !== 1) {
     alert('Пожалуйста, оформляйте товары только из одного магазина.');
     return;
   }
@@ -205,8 +211,8 @@ async function checkout() {
   button.textContent = 'Отправляем заказ...';
 
   try {
-    const { data: orderId, error } = await sbClient.rpc(
-      'place_guest_order',
+    const { data, error } = await sbClient.rpc(
+      'place_guest_order_with_code',
       {
         p_partner_id: partnerIds[0],
         p_customer_name: name,
@@ -217,9 +223,20 @@ async function checkout() {
       }
     );
 
-    if(error) throw error;
+    if (error) throw error;
 
-    alert('Заказ успешно оформлен! Номер заказа: ' + orderId);
+    const result = Array.isArray(data) ? data[0] : data;
+
+    if (!result || !result.order_id || !result.delivery_code) {
+      throw new Error('Заказ создан, но данные кода не получены. Свяжитесь с поддержкой.');
+    }
+
+    alert(
+      'Заказ успешно оформлен!\n\n' +
+      'Номер заказа: ' + result.order_id +
+      '\n\nКОД ПОЛУЧЕНИЯ: ' + result.delivery_code +
+      '\n\nСохраните этот код и сообщите его курьеру или сотруднику магазина только при получении заказа.'
+    );
 
     cart = {};
     update();
@@ -230,14 +247,15 @@ async function checkout() {
     document.getElementById('deliveryAddress').value = '';
     document.getElementById('customerComment').value = '';
 
-    
-  } catch(error) {
+  } catch (error) {
     console.error(error);
     alert('Не удалось оформить заказ: ' + error.message);
   } finally {
     button.disabled = false;
     button.textContent = 'Подтвердить заказ';
   }
+}
+
 }
 document.getElementById('search').addEventListener('input',render);render();
 </script>
@@ -299,6 +317,7 @@ loadRealProducts();
 <script>
 (function () {
   const loginBox = document.getElementById('adminLogin');
+  if (!loginBox) return;
   const emailInput = document.getElementById('adminEmail');
   const passwordInput = document.getElementById('adminPassword');
   const button = document.getElementById('adminLoginButton');
