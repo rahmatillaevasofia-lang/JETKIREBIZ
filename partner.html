@@ -586,10 +586,7 @@ async function loadStats(){
   row.textContent=(index+1)+'. '+name+' — '+quantity+' шт.';
   top.appendChild(row);
  });
-}
-
-async function logout(){
-function fillInventorySelects(products){
+}function fillInventorySelects(products){
   const ids=['receiptProduct','removeProduct'];
 
   ids.forEach(id=>{
@@ -716,6 +713,12 @@ async function removeStock(){
 
   await loadProducts();
 }
+
+async function logout(){
+ await sbClient.auth.signOut();
+ location.reload();
+}
+
 
 async function loadInventoryHistory(){
   const box=document.getElementById('inventoryHistory');
