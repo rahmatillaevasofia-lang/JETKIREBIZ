@@ -586,7 +586,8 @@ async function loadStats(){
   row.textContent=(index+1)+'. '+name+' — '+quantity+' шт.';
   top.appendChild(row);
  });
-}function fillInventorySelects(products){
+}
+ function fillInventorySelects(products){
   const ids=['receiptProduct','removeProduct'];
 
   ids.forEach(id=>{
