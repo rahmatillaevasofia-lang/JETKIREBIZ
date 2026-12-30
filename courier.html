@@ -186,61 +186,58 @@ data.forEach(order => {
 
   card.appendChild(info);
 
-  if (order.status === 'accepted') {
-    const button = document.createElement('button');
-    button.textContent = 'Начать доставку';
+ 
+if (order.status === 'on_the_way') {
+  const label = document.createElement('p');
+  label.textContent = 'Введите код подтверждения от покупателя:';
 
-    button.addEventListener('click', async () => {
-      button.disabled = true;
+  const codeInput = document.createElement('input');
+  codeInput.type = 'text';
+  codeInput.inputMode = 'numeric';
+  codeInput.maxLength = 6;
+  codeInput.placeholder = 'Шестизначный код';
 
-      const { error } = await sbClient.rpc(
-        'update_courier_order_status',
+  const button = document.createElement('button');
+  button.textContent = 'Подтвердить доставку';
+
+  button.addEventListener('click', async () => {
+    const code = codeInput.value.trim();
+
+    if (!/^\d{6}$/.test(code)) {
+      alert('Введите правильный шестизначный код.');
+      return;
+    }
+
+    button.disabled = true;
+
+    try {
+      const { data, error } = await sbClient.rpc(
+        'confirm_order_delivery',
         {
           p_order_id: order.id,
-          p_status: 'on_the_way'
+          p_code: code
         }
       );
 
-      if (error) {
-        alert('Ошибка: ' + error.message);
+      if (error) throw error;
+
+      if (data !== true) {
+        alert('Код неверный, истёк или превышено количество попыток.');
         button.disabled = false;
         return;
       }
 
-      alert('Доставка началась!');
+      alert('Доставка подтверждена! Комиссия начислена автоматически.');
       await loadMyOrders();
-    });
+    } catch (error) {
+      alert('Ошибка подтверждения: ' + error.message);
+      button.disabled = false;
+    }
+  });
 
-    card.appendChild(button);
-  }
-
-  if (order.status === 'on_the_way') {
-    const button = document.createElement('button');
-    button.textContent = 'Подтвердить доставку';
-
-    button.addEventListener('click', async () => {
-      button.disabled = true;
-
-      const { error } = await sbClient.rpc(
-        'update_courier_order_status',
-        {
-          p_order_id: order.id,
-          p_status: 'delivered'
-        }
-      );
-
-      if (error) {
-        alert('Ошибка: ' + error.message);
-        button.disabled = false;
-        return;
-      }
-
-      alert('Заказ доставлен!');
-      await loadMyOrders();
-    });
-
-    card.appendChild(button);
-  }
+  card.append(label, codeInput, button);
+}
+ 
 
   list.appendChild(card);
 });
