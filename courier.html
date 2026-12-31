@@ -148,14 +148,23 @@ async function loadAvailableOrders() {
   });
 }
 
+
 async function loadMyOrders() {
   const list = document.getElementById('myOrders');
   list.textContent = 'Загружаем ваши заказы...';
 
+  const { data: userData, error: userError } =
+    await sbClient.auth.getUser();
+
+  if (userError || !userData.user) {
+    list.textContent = 'Не удалось определить курьера. Войдите снова.';
+    return;
+  }
+
   const { data, error } = await sbClient
     .from('orders')
     .select('id,customer_name,customer_phone,delivery_address,status,total_som,created_at')
-    .eq('courier_id', (await sbClient.auth.getUser()).data.user.id)
+    .eq('courier_id', userData.user.id)
     .order('created_at', { ascending: false });
 
   if (error) {
@@ -170,78 +179,110 @@ async function loadMyOrders() {
     return;
   }
 
-  
-data.forEach(order => {
-  const card = document.createElement('div');
-  card.className = 'item';
+  data.forEach(order => {
+    const card = document.createElement('div');
+    card.className = 'item';
 
-  const info = document.createElement('p');
-  info.textContent =
-    'Покупатель: ' + order.customer_name +
-    '\nТелефон: ' + order.customer_phone +
-    '\nАдрес: ' + order.delivery_address +
-    '\nСтатус: ' + order.status +
-    '\nСумма: ' + order.total_som + ' сом';
-  info.style.whiteSpace = 'pre-line';
+    const info = document.createElement('p');
+    info.textContent =
+      'Покупатель: ' + (order.customer_name || 'Не указан') +
+      '\nТелефон: ' + (order.customer_phone || 'Не указан') +
+      '\nАдрес: ' + (order.delivery_address || 'Не указан') +
+      '\nСтатус: ' + order.status +
+      '\nСумма: ' + order.total_som + ' сом';
 
-  card.appendChild(info);
+    info.style.whiteSpace = 'pre-line';
+    card.appendChild(info);
 
- 
-if (order.status === 'on_the_way') {
-  const label = document.createElement('p');
-  label.textContent = 'Введите код подтверждения от покупателя:';
+    // Принятый заказ — показываем кнопку начала доставки
+    if (order.status === 'accepted') {
+      const button = document.createElement('button');
+      button.textContent = 'Начать доставку';
 
-  const codeInput = document.createElement('input');
-  codeInput.type = 'text';
-  codeInput.inputMode = 'numeric';
-  codeInput.maxLength = 6;
-  codeInput.placeholder = 'Шестизначный код';
+      button.addEventListener('click', async () => {
+        button.disabled = true;
 
-  const button = document.createElement('button');
-  button.textContent = 'Подтвердить доставку';
+        try {
+          const { error } = await sbClient.rpc(
+            'update_courier_order_status',
+            {
+              p_order_id: order.id,
+              p_status: 'on_the_way'
+            }
+          );
 
-  button.addEventListener('click', async () => {
-    const code = codeInput.value.trim();
+          if (error) throw error;
 
-    if (!/^\d{6}$/.test(code)) {
-      alert('Введите правильный шестизначный код.');
-      return;
-    }
+          alert('Статус заказа изменён: В доставке.');
+          await loadMyOrders();
 
-    button.disabled = true;
-
-    try {
-      const { data, error } = await sbClient.rpc(
-        'confirm_order_delivery',
-        {
-          p_order_id: order.id,
-          p_code: code
+        } catch (error) {
+          alert('Не удалось начать доставку: ' + error.message);
+          button.disabled = false;
         }
-      );
+      });
 
-      if (error) throw error;
-
-      if (data !== true) {
-        alert('Код неверный, истёк или превышено количество попыток.');
-        button.disabled = false;
-        return;
-      }
-
-      alert('Доставка подтверждена! Комиссия начислена автоматически.');
-      await loadMyOrders();
-    } catch (error) {
-      alert('Ошибка подтверждения: ' + error.message);
-      button.disabled = false;
+      card.appendChild(button);
     }
+
+    // Заказ в доставке — показываем поле кода
+    if (order.status === 'on_the_way') {
+      const label = document.createElement('p');
+      label.textContent =
+        'Введите код подтверждения от покупателя:';
+
+      const codeInput = document.createElement('input');
+      codeInput.type = 'text';
+      codeInput.inputMode = 'numeric';
+      codeInput.maxLength = 6;
+      codeInput.placeholder = 'Шестизначный код';
+
+      const button = document.createElement('button');
+      button.textContent = 'Подтвердить доставку';
+
+      button.addEventListener('click', async () => {
+        const code = codeInput.value.trim();
+
+        if (!/^\d{6}$/.test(code)) {
+          alert('Введите правильный шестизначный код.');
+          return;
+        }
+
+        button.disabled = true;
+
+        try {
+          const { data: result, error } = await sbClient.rpc(
+            'confirm_order_delivery',
+            {
+              p_order_id: order.id,
+              p_code: code
+            }
+          );
+
+          if (error) throw error;
+
+          if (result !== true) {
+            alert('Код неверный, истёк или превышено количество попыток.');
+            button.disabled = false;
+            return;
+          }
+
+          alert('Доставка подтверждена! Комиссия начислена автоматически.');
+          await loadMyOrders();
+
+        } catch (error) {
+          alert('Ошибка подтверждения: ' + error.message);
+          button.disabled = false;
+        }
+      });
+
+      card.append(label, codeInput, button);
+    }
+
+    list.appendChild(card);
   });
-
-  card.append(label, codeInput, button);
 }
- 
 
-  list.appendChild(card);
-});
-}
 
 
 document.getElementById('refreshButton').addEventListener('click', async () => {
