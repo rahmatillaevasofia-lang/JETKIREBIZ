@@ -48,6 +48,17 @@
     <h2>Управление магазинами</h2>
     <div id="partnersList">Загрузка магазинов...</div>
   </section>
+  <section class="panel">
+  <h2>Финансы JETKIREBIZ</h2>
+
+  <div id="financeSummary">
+    Загрузка финансов...
+  </div>
+
+  <button onclick="loadFinance()">
+    Обновить финансы
+  </button>
+</section>
 
   <section class="panel">
     <h2>Управление курьерами</h2>
@@ -112,6 +123,7 @@ await loadPartners();
 await loadCouriers();
  await loadCourierApplications();   
 await loadOrders();
+    await loadFinance();
 
   } catch (error) {
     message.textContent = error.message || 'Ошибка входа.';
@@ -176,7 +188,52 @@ async function saveTariff() {
 
 document.getElementById('saveTariffButton')
   .addEventListener('click', saveTariff);
+async function loadFinance() {
+  const box = document.getElementById('financeSummary');
 
+  box.textContent = 'Загрузка финансов...';
+
+  const { data, error } = await sbClient.rpc(
+    'get_admin_finance_summary'
+  );
+
+  if (error) {
+    box.textContent = 'Ошибка загрузки: ' + error.message;
+    return;
+  }
+
+  const finance = data?.[0];
+
+  if (!finance) {
+    box.textContent = 'Финансовые данные не найдены.';
+    return;
+  }
+
+  const money = value =>
+    Number(value || 0).toFixed(2) + ' сом';
+
+  box.replaceChildren();
+
+  const items = [
+    ['Начислено комиссии', finance.total_accrued],
+    ['Подтверждённые выплаты', finance.total_confirmed_paid],
+    ['Остаток к выплате', finance.total_unpaid],
+    ['Ожидающих заявок', finance.pending_requests],
+    ['Сумма ожидающих заявок', finance.pending_request_amount]
+  ];
+
+  items.forEach(([label, value]) => {
+    const p = document.createElement('p');
+    p.textContent = label + ': ' +
+      (typeof value === 'number' && Number.isInteger(value)
+        ? value
+        : money(value));
+
+    box.appendChild(p);
+  });
+}
+ 
+  
   async function loadPartners() {
   const list = document.getElementById('partnersList');
   list.textContent = 'Загрузка магазинов...';
