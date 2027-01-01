@@ -580,6 +580,60 @@ label {
   }
 }
 
+@media (max-width: 600px) {
+  .sidebar {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 13px;
+  }
+
+  .brand {
+    grid-column: 1 / -1;
+    padding-bottom: 14px;
+  }
+
+  .menu-caption {
+    display: block;
+    grid-column: 1 / -1;
+    margin: 8px 4px;
+  }
+
+  .sidebar .nav-item {
+    display: flex;
+    width: 100%;
+    min-height: 43px;
+    justify-content: flex-start;
+    white-space: normal;
+    font-size: 12px;
+    padding: 9px;
+    margin: 0;
+  }
+
+  .nav-item span {
+    min-width: 20px;
+  }
+
+  .sidebar-bottom {
+    grid-column: 1 / -1;
+    padding-top: 8px;
+  }
+
+  .logout-button {
+    min-height: 42px;
+    margin: 0;
+    font-size: 13px;
+  }
+
+  .topbar {
+    flex-wrap: wrap;
+  }
+
+  .welcome-block h2 {
+    font-size: 19px;
+  }
+}
+
   </style>
 </head>
 <body>
