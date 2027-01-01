@@ -135,20 +135,34 @@ button:hover {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 13px;
 }
-
 .stat {
-  background: #f8fbf9;
-  border: 1px solid #e4eee7;
-  border-radius: 14px;
-  padding: 17px;
+  background: linear-gradient(145deg, #ffffff, #f5faf6);
+  border: 1px solid #e0ebe3;
+  border-radius: 15px;
+  padding: 18px;
   min-width: 0;
+  box-shadow: 0 3px 12px rgba(22,65,42,.04);
 }
 
 .stat strong {
-  color: #176b45;
-  font-size: 24px;
+  display: block;
+  color: #16845b;
+  font-size: 25px;
+  margin-top: 9px;
   overflow-wrap: anywhere;
 }
+
+.stat:hover {
+  border-color: #16845b;
+  box-shadow: 0 5px 16px rgba(22,132,91,.09);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
 
 .muted {
   color: #718078;
