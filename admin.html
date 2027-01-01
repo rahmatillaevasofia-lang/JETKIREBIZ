@@ -211,6 +211,71 @@ document.getElementById('saveTariffButton')
     const status = document.createElement('p');
     status.textContent = partner.is_active ? 'Статус: активен' : 'Статус: заблокирован';
 
+    // Индивидуальная комиссия партнёра
+    const commissionInfo = document.createElement('p');
+    commissionInfo.textContent =
+      partner.commission_rate === null
+        ? 'Комиссия: стандартная (10%)'
+        : 'Комиссия: ' + partner.commission_rate + '%';
+
+    const commissionInput = document.createElement('input');
+    commissionInput.type = 'number';
+    commissionInput.min = '0';
+    commissionInput.max = '100';
+    commissionInput.step = '0.01';
+    commissionInput.placeholder = 'Процент комиссии (0–100)';
+    commissionInput.value = partner.commission_rate ?? '';
+
+    const saveCommission = document.createElement('button');
+    saveCommission.textContent = 'Сохранить комиссию';
+
+    saveCommission.addEventListener('click', async () => {
+      const value = commissionInput.value.trim();
+
+      if (value === '' || !Number.isFinite(Number(value)) ||
+          Number(value) < 0 || Number(value) > 100) {
+        alert('Введи комиссию от 0 до 100%.');
+        return;
+      }
+
+      saveCommission.disabled = true;
+
+      const { error } = await sbClient
+        .from('partners')
+        .update({ commission_rate: Number(value) })
+        .eq('id', partner.id);
+
+      if (error) {
+        alert('Ошибка сохранения: ' + error.message);
+        saveCommission.disabled = false;
+        return;
+      }
+
+      alert('Комиссия сохранена!');
+      await loadPartners();
+    });
+
+    const resetCommission = document.createElement('button');
+    resetCommission.textContent = 'Вернуть стандартные 10%';
+
+    resetCommission.addEventListener('click', async () => {
+      resetCommission.disabled = true;
+
+      const { error } = await sbClient
+        .from('partners')
+        .update({ commission_rate: null })
+        .eq('id', partner.id);
+
+      if (error) {
+        alert('Ошибка: ' + error.message);
+        resetCommission.disabled = false;
+        return;
+      }
+
+      alert('Установлена стандартная комиссия 10%.');
+      await loadPartners();
+    });
+
     const button = document.createElement('button');
     button.textContent = partner.is_active ? 'Заблокировать магазин' : 'Разблокировать магазин';
 
@@ -231,7 +296,16 @@ document.getElementById('saveTariffButton')
       await loadPartners();
     });
 
-    card.append(name, details, status, button);
+    card.append(
+  name,
+  details,
+  status,
+  commissionInfo,
+  commissionInput,
+  saveCommission,
+  resetCommission,
+  button
+);
     list.appendChild(card);
   });
 }
