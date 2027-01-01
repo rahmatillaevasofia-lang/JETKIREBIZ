@@ -86,6 +86,24 @@ button{padding:11px 14px;border:0;border-radius:9px;background:#2563eb;color:whi
 
 <h4>Популярные товары</h4>
 <div id="topProducts" class="muted">Загрузка...</div>
+</div><div class="card">
+  <h3>💰 Комиссия и доход</h3>
+  <div class="stats">
+    <div class="stat">
+      <span class="muted">Начисленная комиссия</span>
+      <strong id="partnerCommission">Загрузка...</strong>
+    </div>
+    <div class="stat">
+      <span class="muted">Доход после комиссии</span>
+      <strong id="partnerNetIncome">Загрузка...</strong>
+    </div>
+  </div>
+  <p class="muted">
+    Расчёт по выполненным заказам с начисленной комиссией.
+  </p>
+  <button class="secondary" onclick="loadCommissionStats()">
+    Обновить комиссию
+  </button>
 </div>
 
 <div class="card">
@@ -266,8 +284,10 @@ async function loadPartner(){
  await Promise.all([
   loadProducts(),
   loadOrders(),
-  loadStats()
- ]);
+  loadStats(),
+  loadCommissionStats()
+]);
+
 }
 async function addProduct(){
  const name=document.getElementById('newName').value.trim();
@@ -592,6 +612,7 @@ async function loadOrders(){
 
     await loadOrders();
     await loadStats();
+    await loadCommissionStats();
    };
 
    item.append(label,code,button);
@@ -714,6 +735,40 @@ async function loadStats(){
   row.textContent=(index+1)+'. '+name+' — '+quantity+' шт.';
   top.appendChild(row);
  });
+}async function loadCommissionStats(){
+  const commissionBox = document.getElementById('partnerCommission');
+  const incomeBox = document.getElementById('partnerNetIncome');
+
+  commissionBox.textContent = 'Загрузка...';
+  incomeBox.textContent = 'Загрузка...';
+
+  const {data, error} = await sbClient
+    .from('partner_commissions')
+    .select('order_amount, commission_amount')
+    .eq('partner_id', myPartner.id)
+    .eq('status', 'accrued');
+
+  if(error){
+    commissionBox.textContent = 'Ошибка';
+    incomeBox.textContent = 'Ошибка';
+    console.error('Ошибка комиссии:', error.message);
+    return;
+  }
+
+  const rows = data || [];
+
+  const totalCommission = rows.reduce(
+    (sum, row) => sum + Number(row.commission_amount || 0), 0
+  );
+
+  const netIncome = rows.reduce(
+    (sum, row) =>
+      sum + Number(row.order_amount || 0)
+          - Number(row.commission_amount || 0), 0
+  );
+
+  commissionBox.textContent = money(totalCommission);
+  incomeBox.textContent = money(netIncome);
 }
  function fillInventorySelects(products){
   const ids=['receiptProduct','removeProduct'];
