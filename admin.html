@@ -618,6 +618,19 @@ label {
   flex-direction: row;
   border-radius: 13px;
 }
+  #menuToggle {
+  border: none;
+  background: #e8f3ec;
+  color: #16834a;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.app-shell.sidebar-closed .sidebar {
+  display: none;
+}
 
  .sidebar {
   width: 190px;
@@ -634,7 +647,7 @@ label {
   flex: 1;
   min-width: 0;
 }
-  
+}
   .sidebar .brand {
     margin-bottom: 10px;
     padding: 5px 8px 12px;
@@ -742,20 +755,23 @@ label {
     </aside>
 
     <div class="workspace">
-      <header class="topbar">
-        <div>
-          <div class="topbar-caption">JETKIREBIZ / ADMIN</div>
-          <h1 id="pageHeading">Обзор</h1>
-        </div>
-        <div class="admin-badge">
-          <div class="avatar">A</div>
-          <div>
-            <strong>Администратор</strong>
-            <small>Управление сервисом</small>
-          </div>
-        </div>
-      </header>
+     <header class="topbar">
+  <div style="display:flex; align-items:center; gap:12px;">
+    <button id="menuToggle" type="button" onclick="toggleSidebar()">☰</button>
+    <div>
+      <div class="topbar-caption">JETKIREBIZ / ADMIN</div>
+      <h1 id="pageHeading">Обзор</h1>
+    </div>
+  </div>
 
+  <div class="admin-badge">
+    <div class="avatar">A</div>
+    <div>
+      <strong>Администратор</strong>
+      <small>Управление сервисом</small>
+    </div>
+  </div>
+</header>
       <main class="main-content">
 
         <section class="page-panel" id="dashboardPanel">
