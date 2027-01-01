@@ -314,10 +314,10 @@ label {
 }
 
 .topbar {
-  min-height: 82px;
-  background: white;
+  min-height: 90px;
+  background: #ffffff;
   border-bottom: 1px solid #e6ece8;
-  padding: 15px 27px;
+  padding: 18px 30px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -325,19 +325,39 @@ label {
 }
 
 .topbar-caption {
-  font-size: 10px;
-  color: #89968e;
-  letter-spacing: 1px;
-  font-weight: 700;
+  font-size: 11px;
+  color: #16845b;
+  letter-spacing: 1.4px;
+  font-weight: 800;
 }
 
 .topbar h1 {
-  font-size: 21px;
-  margin: 5px 0 0;
+  font-size: 23px;
+  color: #173d2d;
+  margin: 6px 0 0;
+  letter-spacing: -0.5px;
 }
 
-.topbar h1::before {
-  content: none;
+.admin-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  background: #f5f9f6;
+  border: 1px solid #e6ece8;
+  border-radius: 13px;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  background: linear-gradient(145deg, #1b9b6b, #105c42);
+  color: white;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 17px;
 }
 
 .admin-badge {
@@ -411,33 +431,40 @@ label {
 }
 
 .stat-card {
-  background: white;
-  border: 1px solid #e6ece8;
-  border-radius: 14px;
-  padding: 17px;
+  background: #ffffff;
+  border: 1px solid #e5eee8;
+  border-radius: 17px;
+  padding: 21px;
   min-width: 0;
+  box-shadow: 0 5px 18px rgba(22,65,42,.035);
+  transition: transform .2s, box-shadow .2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 23px rgba(22,65,42,.08);
 }
 
 .stat-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 43px;
+  height: 43px;
+  border-radius: 13px;
   background: #e8f5ee;
   color: #16845b;
   display: grid;
   place-items: center;
-  font-size: 20px;
+  font-size: 21px;
 }
 
 .stat-card p {
-  color: #77847c;
-  font-size: 12px;
-  margin: 14px 0 7px;
+  color: #718078;
+  font-size: 13px;
+  margin: 17px 0 8px;
 }
 
 .stat-card strong {
   display: block;
-  font-size: 25px;
+  font-size: 28px;
   color: #173d2d;
   overflow-wrap: anywhere;
 }
