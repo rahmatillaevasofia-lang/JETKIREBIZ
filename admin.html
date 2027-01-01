@@ -1654,6 +1654,54 @@ document.getElementById('logoutButton').addEventListener('click', async () => {
       ? '—'
       : Number(finance.total_accrued || 0).toFixed(2) + ' сом';
 }
+  async function loadRecentOrders() {
+  const list = document.getElementById('recentOrdersList');
+  list.textContent = 'Загрузка заказов...';
+
+  const { data, error } = await sbClient
+    .from('orders')
+    .select('id,customer_name,total_som,status,created_at')
+    .order('created_at', { ascending: false })
+    .limit(5);
+
+  if (error) {
+    list.textContent = 'Ошибка загрузки: ' + error.message;
+    return;
+  }
+
+  list.replaceChildren();
+
+  if (!data || data.length === 0) {
+    list.textContent = 'Заказов пока нет.';
+    return;
+  }
+
+  const statusNames = {
+    new: 'Новый',
+    accepted: 'Принят',
+    preparing: 'Готовится',
+    on_the_way: 'В пути',
+    delivered: 'Доставлен',
+    cancelled: 'Отменён'
+  };
+
+  data.forEach(order => {
+    const card = document.createElement('div');
+    card.className = 'item';
+
+    const info = document.createElement('p');
+    info.textContent =
+      'Заказ № ' + order.id.slice(0, 8) +
+      '\\nПокупатель: ' + (order.customer_name || 'Не указан') +
+      '\\nСумма: ' + order.total_som + ' сом' +
+      '\\nСтатус: ' + (statusNames[order.status] || order.status) +
+      '\\nДата: ' + new Date(order.created_at).toLocaleString('ru-RU');
+
+    info.style.whiteSpace = 'pre-line';
+    card.appendChild(info);
+    list.appendChild(card);
+  });
+}
 function showAdminSection(targetId) {
   document.querySelectorAll('.page-panel').forEach(panel => {
     panel.hidden = panel.id !== targetId;
