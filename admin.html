@@ -1500,7 +1500,19 @@ document.querySelectorAll('.nav-item').forEach(button => {
     showAdminSection(button.dataset.target);
   });
 });
- 
+ function toggleSidebar() {
+  const shell = document.querySelector('.app-shell');
+  shell.classList.toggle('sidebar-closed');
+}
+
+document.addEventListener('click', function(event) {
+  const navItem = event.target.closest('.sidebar .nav-item');
+
+  if (navItem && window.innerWidth <= 600) {
+    document.querySelector('.app-shell')
+      .classList.add('sidebar-closed');
+  }
+});
 </script>
 </body>
 </html>
