@@ -629,8 +629,16 @@ label {
 }
 
 .app-shell.sidebar-closed .sidebar {
-  display: none;
+  width: 0;
+  flex: 0 0 0;
+  min-width: 0;
+  padding: 0;
+  opacity: 0;
+  overflow: hidden;
+  border: 0;
 }
+  
+
 
  .sidebar {
   width: 190px;
@@ -641,6 +649,8 @@ label {
   border-right: 1px solid #e2ebe5;
   border-bottom: 0;
   gap: 4px;
+     transition: all 0.3s ease;
+  overflow: hidden;
 } 
 
 .workspace {
