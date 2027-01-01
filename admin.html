@@ -1604,7 +1604,41 @@ document.getElementById('logoutButton').addEventListener('click', async () => {
   loginPanel.hidden = false;
   message.textContent = 'Вы вышли из аккаунта.';
 });
- 
+ async function loadDashboardStats() {
+  const ordersResult = await sbClient
+    .from('orders')
+    .select('id', { count: 'exact', head: true });
+
+  const partnersResult = await sbClient
+    .from('partners')
+    .select('id', { count: 'exact', head: true })
+    .eq('is_active', true);
+
+  const couriersResult = await sbClient
+    .from('courier_accounts')
+    .select('id', { count: 'exact', head: true })
+    .eq('is_active', true);
+
+  const financeResult = await sbClient.rpc(
+    'get_admin_finance_summary'
+  );
+
+  document.getElementById('dashboardOrders').textContent =
+    ordersResult.error ? '—' : ordersResult.count;
+
+  document.getElementById('dashboardPartners').textContent =
+    partnersResult.error ? '—' : partnersResult.count;
+
+  document.getElementById('dashboardCouriers').textContent =
+    couriersResult.error ? '—' : couriersResult.count;
+
+  const finance = financeResult.data?.[0];
+
+  document.getElementById('dashboardCommission').textContent =
+    financeResult.error || !finance
+      ? '—'
+      : Number(finance.total_accrued || 0).toFixed(2) + ' сом';
+}
 function showAdminSection(targetId) {
   document.querySelectorAll('.page-panel').forEach(panel => {
     panel.hidden = panel.id !== targetId;
