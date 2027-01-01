@@ -551,6 +551,10 @@ async function loginPartner(){
  }
 
  await loadPartner();
+
+ if(document.getElementById('cabinet').style.display !== 'none'){
+   showPartnerSection('dashboard');
+ }
 }
 
 async function loadPartner(){
