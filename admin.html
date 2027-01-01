@@ -582,42 +582,57 @@ label {
 
 @media (max-width: 600px) {
   .sidebar {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
-    padding: 13px;
-  }
+  width: 245px;
+  flex-shrink: 0;
+  background: #ffffff;
+  border-right: 1px solid #e2ebe5;
+  padding: 25px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
 
-  .brand {
-    grid-column: 1 / -1;
-    padding-bottom: 14px;
-  }
+.sidebar .brand {
+  margin-bottom: 25px;
+  padding: 5px 8px 22px;
+  border-bottom: 1px solid #edf2ee;
+}
 
-  .menu-caption {
-    display: block;
-    grid-column: 1 / -1;
-    margin: 8px 4px;
-  }
+.sidebar .brand-logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #1b9b6b, #105c42);
+  box-shadow: 0 5px 12px rgba(22,132,91,.18);
+}
 
-  .sidebar .nav-item {
-    display: flex;
-    width: 100%;
-    min-height: 43px;
-    justify-content: flex-start;
-    white-space: normal;
-    font-size: 12px;
-    padding: 9px;
-    margin: 0;
-  }
+.sidebar .nav-item {
+  min-height: 46px;
+  padding: 12px 14px;
+  border-radius: 11px;
+  font-size: 14px;
+  transition: .2s ease;
+}
 
-  .nav-item span {
-    min-width: 20px;
-  }
+.sidebar .nav-item:hover {
+  background: #f0f8f3;
+  color: #16845b;
+}
 
-  .sidebar-bottom {
-    grid-column: 1 / -1;
-    padding-top: 8px;
-  }
+.sidebar .nav-item.active {
+  background: #e5f4ec;
+  color: #16845b;
+  font-weight: 750;
+}
+
+.sidebar .nav-item span {
+  font-size: 19px;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding-top: 25px;
+}
 
   .logout-button {
     min-height: 42px;
