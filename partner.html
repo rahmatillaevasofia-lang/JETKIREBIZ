@@ -227,7 +227,22 @@ button:hover {
 </div>
 
 <div id="cabinet">
+<aside class="partner-sidebar">
+  <div class="sidebar-logo">
+    <h2>JETKIREBIZ</h2>
+    <p>Кабинет партнёра</p>
+  </div>
 
+  <nav class="partner-nav">
+    <button onclick="showPartnerSection('dashboard')">▦ Обзор</button>
+    <button onclick="showPartnerSection('orders')">▤ Заказы</button>
+    <button onclick="showPartnerSection('products')">▣ Мои товары</button>
+    <button onclick="showPartnerSection('warehouse')">▦ Склад и остатки</button>
+    <button onclick="showPartnerSection('statistics')">▥ Статистика</button>
+    <button onclick="showPartnerSection('finance')">₸ Комиссия и доход</button>
+    <button onclick="showPartnerSection('shop')">♙ Мой магазин</button>
+  </nav>
+</aside>
 <div class="card">
 <h2 id="shopName">Мой магазин</h2>
 <p id="shopInfo" class="muted"></p>
