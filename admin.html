@@ -519,16 +519,21 @@ label {
   }
 
   .app-shell {
-    display: block;
-    border-radius: 13px;
-  }
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  border-radius: 13px;
+}
+    
+.sidebar {
+  width: 190px;
+  flex: 0 0 190px;
+  padding: 12px;
+  border-right: 1px solid #e6ece8;
+  border-bottom: 0;
+}  
+  
 
-  .sidebar {
-    width: 100%;
-    padding: 12px;
-    border-right: 0;
-    border-bottom: 1px solid #e6ece8;
-  }
 
   .brand {
     padding: 4px 5px 12px;
@@ -614,16 +619,22 @@ label {
   border-radius: 13px;
 }
 
-  .sidebar {
-    width: 100%;
-    padding: 12px;
-    display: flex;
-    flex-direction: column;
-    border-right: none;
-    border-bottom: 1px solid #e2ebe5;
-    gap: 4px;
-  }
+ .sidebar {
+  width: 190px;
+  flex: 0 0 190px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #e2ebe5;
+  border-bottom: 0;
+  gap: 4px;
+} 
 
+.workspace {
+  flex: 1;
+  min-width: 0;
+}
+  
   .sidebar .brand {
     margin-bottom: 10px;
     padding: 5px 8px 12px;
