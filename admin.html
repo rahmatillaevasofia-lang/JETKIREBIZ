@@ -198,6 +198,388 @@ label {
   }
 }
 
+/* JETKIREBIZ ADMIN DASHBOARD */
+
+.app-shell {
+  display: flex;
+  min-height: calc(100vh - 48px);
+  background: #f3f7f4;
+  border: 1px solid #e4ebe6;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 235px;
+  flex-shrink: 0;
+  background: #fff;
+  border-right: 1px solid #e6ece8;
+  padding: 24px 15px;
+  display: flex;
+  flex-direction: column;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 4px 8px 30px;
+}
+
+.brand-logo {
+  width: 42px;
+  height: 42px;
+  background: #16845b;
+  color: white;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.brand strong,
+.brand small,
+.admin-badge strong,
+.admin-badge small {
+  display: block;
+}
+
+.brand strong {
+  font-size: 16px;
+  color: #173d2d;
+}
+
+.brand small,
+.admin-badge small {
+  color: #829087;
+  font-size: 11px;
+  margin-top: 4px;
+}
+
+.menu-caption {
+  color: #99a69e;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin: 15px 8px 9px;
+}
+
+.nav-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  background: transparent;
+  color: #58675e;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 3px 0;
+}
+
+.nav-item span {
+  font-size: 19px;
+  width: 22px;
+  text-align: center;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  background: #e8f5ee;
+  color: #16845b;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding-top: 25px;
+}
+
+.logout-button {
+  background: #f3f6f4;
+  color: #59675f;
+  font-size: 13px;
+}
+
+.logout-button:hover {
+  background: #e8f5ee;
+  color: #16845b;
+}
+
+.workspace {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  min-height: 82px;
+  background: white;
+  border-bottom: 1px solid #e6ece8;
+  padding: 15px 27px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.topbar-caption {
+  font-size: 10px;
+  color: #89968e;
+  letter-spacing: 1px;
+  font-weight: 700;
+}
+
+.topbar h1 {
+  font-size: 21px;
+  margin: 5px 0 0;
+}
+
+.topbar h1::before {
+  content: none;
+}
+
+.admin-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.avatar {
+  width: 39px;
+  height: 39px;
+  background: #16845b;
+  color: white;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 17px;
+}
+
+.main-content {
+  padding: 24px;
+}
+
+.page-panel[hidden] {
+  display: none !important;
+}
+
+.page-panel {
+  min-width: 0;
+}
+
+.welcome-block {
+  background: white;
+  border: 1px solid #e6ece8;
+  border-radius: 15px;
+  padding: 23px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.welcome-block h2 {
+  margin: 0 0 7px;
+  font-size: 19px;
+}
+
+.welcome-block p {
+  color: #829087;
+  margin: 0;
+  font-size: 13px;
+}
+
+.online-label {
+  color: #16845b;
+  background: #e8f5ee;
+  padding: 9px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: white;
+  border: 1px solid #e6ece8;
+  border-radius: 14px;
+  padding: 17px;
+  min-width: 0;
+}
+
+.stat-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #e8f5ee;
+  color: #16845b;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+}
+
+.stat-card p {
+  color: #77847c;
+  font-size: 12px;
+  margin: 14px 0 7px;
+}
+
+.stat-card strong {
+  display: block;
+  font-size: 25px;
+  color: #173d2d;
+  overflow-wrap: anywhere;
+}
+
+.stat-card small {
+  display: block;
+  color: #98a49c;
+  font-size: 10px;
+  margin-top: 7px;
+}
+
+.dashboard-note {
+  background: white;
+  border: 1px solid #e6ece8;
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.dashboard-note h3 {
+  margin: 0 0 8px;
+}
+
+.dashboard-note p {
+  color: #77847c;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.main-content .panel {
+  margin: 0;
+  border-radius: 15px;
+  padding: 23px;
+}
+
+.main-content .item {
+  background: #fbfdfb;
+}
+
+@media (max-width: 850px) {
+  .sidebar {
+    width: 190px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 7px;
+  }
+
+  .app-shell {
+    display: block;
+    border-radius: 13px;
+  }
+
+  .sidebar {
+    width: 100%;
+    padding: 12px;
+    border-right: 0;
+    border-bottom: 1px solid #e6ece8;
+  }
+
+  .brand {
+    padding: 4px 5px 12px;
+  }
+
+  .menu-caption {
+    display: none;
+  }
+
+  .sidebar {
+    display: block;
+  }
+
+  .sidebar .nav-item {
+    display: inline-flex;
+    width: auto;
+    margin: 3px 2px;
+    padding: 9px;
+    font-size: 11px;
+  }
+
+  .nav-item span {
+    width: auto;
+    font-size: 16px;
+  }
+
+  .sidebar-bottom {
+    padding-top: 8px;
+  }
+
+  .logout-button {
+    width: 100%;
+  }
+
+  .topbar {
+    padding: 15px;
+    min-height: 70px;
+  }
+
+  .topbar h1 {
+    font-size: 18px;
+  }
+
+  .admin-badge {
+    font-size: 10px;
+  }
+
+  .main-content {
+    padding: 12px;
+  }
+
+  .stats-grid {
+    gap: 9px;
+  }
+
+  .stat-card {
+    padding: 12px;
+  }
+
+  .stat-card strong {
+    font-size: 21px;
+  }
+
+  .welcome-block {
+    padding: 16px;
+    display: block;
+  }
+
+  .online-label {
+    display: inline-block;
+    margin-top: 12px;
+  }
+
+  .main-content .panel {
+    padding: 15px;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -211,54 +593,159 @@ label {
     <button id="loginButton">Войти</button>
     <p id="message"></p>
   </section>
+
 <div id="adminContent" hidden>
+  <div class="app-shell">
 
-  <section class="panel">
-    <h2>Настройка оплаты курьерам</h2>
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">J</div>
+        <div>
+          <strong>JETKIREBIZ</strong>
+          <small>Панель управления</small>
+        </div>
+      </div>
 
-    <label>Минимальная оплата (сом)</label>
-    <input id="basePayout" type="number" min="0" value="50">
+      <div class="menu-caption">ГЛАВНОЕ МЕНЮ</div>
 
-    <label>Доплата за 1 км (сом)</label>
-    <input id="perKmPayout" type="number" min="0" value="15">
+      <button class="nav-item active" data-target="dashboardPanel">
+        <span>▦</span> Обзор
+      </button>
+      <button class="nav-item" data-target="ordersPanel">
+        <span>▤</span> Заказы
+      </button>
+      <button class="nav-item" data-target="partnersPanel">
+        <span>▣</span> Магазины
+      </button>
+      <button class="nav-item" data-target="couriersPanel">
+        <span>♙</span> Курьеры
+      </button>
+      <button class="nav-item" data-target="applicationsPanel">
+        <span>☷</span> Заявки курьеров
+      </button>
 
-    <button id="saveTariffButton">Сохранить тариф</button>
-    <p id="tariffMessage"></p>
-  </section>
+      <div class="menu-caption">ФИНАНСЫ И НАСТРОЙКИ</div>
 
-  <section class="panel">
-    <h2>Управление магазинами</h2>
-    <div id="partnersList">Загрузка магазинов...</div>
-  </section>
-  <section class="panel">
-  <h2>Финансы JETKIREBIZ</h2>
+      <button class="nav-item" data-target="financePanel">
+        <span>₸</span> Финансы
+      </button>
+      <button class="nav-item" data-target="tariffPanel">
+        <span>⚙</span> Тарифы курьеров
+      </button>
 
-  <div id="financeSummary">
-    Загрузка финансов...
+      <div class="sidebar-bottom">
+        <button id="logoutButton" class="logout-button">
+          ↪ Выйти из аккаунта
+        </button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div>
+          <div class="topbar-caption">JETKIREBIZ / ADMIN</div>
+          <h1 id="pageHeading">Обзор</h1>
+        </div>
+        <div class="admin-badge">
+          <div class="avatar">A</div>
+          <div>
+            <strong>Администратор</strong>
+            <small>Управление сервисом</small>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+
+        <section class="page-panel" id="dashboardPanel">
+          <div class="welcome-block">
+            <div>
+              <h2>Добро пожаловать в JETKIREBIZ!</h2>
+              <p>Общая информация о работе платформы.</p>
+            </div>
+            <span class="online-label">● Система управления</span>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon">▤</div>
+              <p>Всего заказов</p>
+              <strong id="dashboardOrders">—</strong>
+              <small>Все заказы платформы</small>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon">▣</div>
+              <p>Активные магазины</p>
+              <strong id="dashboardPartners">—</strong>
+              <small>Партнёры платформы</small>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon">♙</div>
+              <p>Активные курьеры</p>
+              <strong id="dashboardCouriers">—</strong>
+              <small>Доступные курьеры</small>
+            </div>
+
+            <div class="stat-card">
+              <div class="stat-icon">₸</div>
+              <p>Комиссия JETKIREBIZ</p>
+              <strong id="dashboardCommission">—</strong>
+              <small>Начисленная комиссия</small>
+            </div>
+          </div>
+
+          <div class="dashboard-note">
+            <h3>Управление платформой</h3>
+            <p>Выбирай нужный раздел в меню слева, чтобы управлять заказами, магазинами, курьерами и финансами.</p>
+          </div>
+        </section>
+
+        <section class="page-panel panel" id="ordersPanel" hidden>
+          <h2>Все заказы JETKIREBIZ</h2>
+          <div id="ordersList">Загрузка заказов...</div>
+        </section>
+
+        <section class="page-panel panel" id="partnersPanel" hidden>
+          <h2>Управление магазинами</h2>
+          <div id="partnersList">Загрузка магазинов...</div>
+        </section>
+
+        <section class="page-panel panel" id="couriersPanel" hidden>
+          <h2>Управление курьерами</h2>
+          <div id="couriersList">Загрузка курьеров...</div>
+        </section>
+
+        <section class="page-panel panel" id="applicationsPanel" hidden>
+          <h2>Заявки курьеров</h2>
+          <div id="courierApplicationsList">Загрузка заявок...</div>
+        </section>
+
+        <section class="page-panel panel" id="financePanel" hidden>
+          <h2>Финансы JETKIREBIZ</h2>
+          <div id="financeSummary">Загрузка финансов...</div>
+          <button onclick="loadFinance()">Обновить финансы</button>
+        </section>
+
+        <section class="page-panel panel" id="tariffPanel" hidden>
+          <h2>Настройка оплаты курьерам</h2>
+
+          <label>Минимальная оплата (сом)</label>
+          <input id="basePayout" type="number" min="0" value="50">
+
+          <label>Доплата за 1 км (сом)</label>
+          <input id="perKmPayout" type="number" min="0" value="15">
+
+          <button id="saveTariffButton">Сохранить тариф</button>
+          <p id="tariffMessage"></p>
+        </section>
+
+      </main>
+    </div>
   </div>
-
-  <button onclick="loadFinance()">
-    Обновить финансы
-  </button>
-</section>
-
-  <section class="panel">
-    <h2>Управление курьерами</h2>
-    <div id="couriersList">Загрузка курьеров...</div>
-  </section>
-<section class="panel">
-  <h2>Заявки курьеров</h2>
-  <div id="courierApplicationsList">
-    Загрузка заявок...
-  </div>
-</section>
-  <section class="panel">
-    <h2>Все заказы JETKIREBIZ</h2>
-    <div id="ordersList">Загрузка заказов...</div>
-  </section>
-
-  <button id="logoutButton">Выйти из админ-панели</button>
 </div>
+
   
 
 <script>
@@ -306,6 +793,7 @@ await loadCouriers();
  await loadCourierApplications();   
 await loadOrders();
     await loadFinance();
+    showAdminSection('dashboardPanel');
 
   } catch (error) {
     message.textContent = error.message || 'Ошибка входа.';
@@ -867,6 +1355,35 @@ document.getElementById('logoutButton').addEventListener('click', async () => {
   loginPanel.hidden = false;
   message.textContent = 'Вы вышли из аккаунта.';
 });
+ 
+function showAdminSection(targetId) {
+  document.querySelectorAll('.page-panel').forEach(panel => {
+    panel.hidden = panel.id !== targetId;
+  });
+
+  document.querySelectorAll('.nav-item').forEach(button => {
+    button.classList.toggle(
+      'active',
+      button.dataset.target === targetId
+    );
+  });
+
+  const activeButton = document.querySelector(
+    '.nav-item[data-target="' + targetId + '"]'
+  );
+
+  if (activeButton) {
+    document.getElementById('pageHeading').textContent =
+      activeButton.textContent.trim();
+  }
+}
+
+document.querySelectorAll('.nav-item').forEach(button => {
+  button.addEventListener('click', () => {
+    showAdminSection(button.dataset.target);
+  });
+});
+ 
 </script>
 </body>
 </html>
