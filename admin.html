@@ -703,7 +703,129 @@ label {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+/* Современный дизайн главной панели */
 
+.welcome-block {
+  background: linear-gradient(135deg, #e9f7ee, #ffffff);
+  border: 1px solid #dcefe2;
+  border-radius: 18px;
+  padding: 24px;
+  margin-bottom: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+
+.welcome-block h2 {
+  color: #176b3b;
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+
+.welcome-block p {
+  color: #718078;
+  margin: 0;
+}
+
+.online-label {
+  color: #16834a;
+  background: #dff5e7;
+  padding: 9px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.stat-card {
+  background: #fff;
+  border: 1px solid #e7eee9;
+  border-radius: 17px;
+  padding: 20px;
+  box-shadow: 0 4px 15px rgba(30, 80, 50, 0.05);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(30, 80, 50, 0.09);
+}
+
+.stat-icon {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e8f6ed;
+  color: #16834a;
+  border-radius: 12px;
+  font-size: 21px;
+  margin-bottom: 13px;
+}
+
+.stat-card p {
+  color: #718078;
+  font-size: 13px;
+  margin: 0 0 9px;
+}
+
+.stat-card strong {
+  display: block;
+  color: #193b29;
+  font-size: 27px;
+  margin-bottom: 7px;
+}
+
+.stat-card small {
+  color: #9aa69e;
+  font-size: 11px;
+}
+
+.dashboard-note {
+  background: #fff;
+  border: 1px solid #e7eee9;
+  border-radius: 17px;
+  padding: 20px;
+}
+
+.dashboard-note h3 {
+  color: #244b34;
+  margin-top: 0;
+}
+
+.dashboard-note p {
+  color: #718078;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+
+  .welcome-block {
+    padding: 16px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .welcome-block h2 {
+    font-size: 18px;
+  }
+
+  .stat-card {
+    padding: 15px;
+  }
+}
   </style>
 </head>
 <body>
