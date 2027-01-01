@@ -208,6 +208,90 @@ button:hover {
     max-width: 100%;
   }
 }
+  /* БОКОВОЕ МЕНЮ ПАРТНЁРА */
+
+.partner-sidebar {
+  position: fixed;
+  top: 20px;
+  bottom: 20px;
+  left: max(15px, calc((100vw - 1400px) / 2));
+  width: 225px;
+  padding: 20px 13px;
+  background: #fff;
+  border: 1px solid #e2ebe5;
+  border-radius: 17px;
+  box-shadow: 0 4px 18px rgba(22,65,42,.05);
+  overflow-y: auto;
+  z-index: 100;
+}
+
+.sidebar-logo {
+  padding: 5px 10px 20px;
+  border-bottom: 1px solid #edf1ed;
+  margin-bottom: 16px;
+}
+
+.sidebar-logo h2 {
+  color: #16845b;
+  margin: 0;
+  font-size: 21px;
+}
+
+.sidebar-logo p {
+  color: #718078;
+  font-size: 12px;
+  margin: 5px 0 0;
+}
+
+.partner-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.partner-nav button {
+  width: 100%;
+  text-align: left;
+  padding: 13px 12px;
+  background: transparent;
+  color: #42574b;
+  border-radius: 9px;
+  font-size: 14px;
+}
+
+.partner-nav button:hover {
+  background: #eaf5ee;
+  color: #16845b;
+}
+
+#cabinet > .card {
+  margin-left: 245px;
+}
+
+@media (max-width: 700px) {
+  .partner-sidebar {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    left: auto;
+    width: 100%;
+    margin-bottom: 15px;
+  }
+
+  .partner-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .partner-nav button {
+    font-size: 12px;
+    padding: 11px 8px;
+  }
+
+  #cabinet > .card {
+    margin-left: 0;
+  }
+}
 </style>
 </head>
 <body>
@@ -417,7 +501,41 @@ function money(value){
   maximumFractionDigits:2
  })+' сом';
 }
+function showPartnerSection(section) {
+  const cards = document.querySelectorAll('#cabinet > .card');
 
+  cards.forEach(card => {
+    card.style.display = '';
+  });
+
+  const groups = {
+    dashboard: [0],
+    statistics: [1],
+    finance: [2],
+    products: [3, 4],
+    warehouse: [5, 6, 7, 8],
+    orders: [9],
+    shop: [0]
+  };
+
+  cards.forEach((card, index) => {
+    card.style.display = groups[section].includes(index) ? '' : 'none';
+  });
+
+  document.querySelectorAll('.partner-nav button').forEach(button => {
+    button.style.background = 'transparent';
+    button.style.color = '#42574b';
+  });
+
+  const activeButton = [...document.querySelectorAll('.partner-nav button')]
+    .find(button => button.getAttribute('onclick').includes("'" + section + "'"));
+
+  if (activeButton) {
+    activeButton.style.background = '#eaf5ee';
+    activeButton.style.color = '#16845b';
+  }
+}
+  
 async function loginPartner(){
  const email=document.getElementById('email').value.trim();
  const password=document.getElementById('password').value;
