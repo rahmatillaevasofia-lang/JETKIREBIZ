@@ -183,7 +183,7 @@ document.getElementById('saveTariffButton')
 
   const { data, error } = await sbClient
     .from('partners')
-    .select('id,name,category,address,is_active')
+    .select('id,name,category,address,is_active,commission_rate')
     .order('created_at', { ascending: false });
 
   if (error) {
